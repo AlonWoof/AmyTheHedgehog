@@ -85,11 +85,14 @@ namespace Amy
 
 		void doPlayerCheckOnRail()
         {
+			//I mean is a few spherecasts really that bad?
+			/*
 			if(checkForPlayerTimeout > 0.0f)
             {
 				checkForPlayerTimeout -= Time.deltaTime;
 				return;
 			}
+			*/
 
 			if (PlayerManager.Instance.currentCharacter != PlayableCharacter.Amy)
 				return;
@@ -108,16 +111,17 @@ namespace Amy
 
 				RaycastHit hitInfo = new RaycastHit();
 
-				
 
-				if(Physics.SphereCast(start, 2.0f, Helper.getDirectionTo(start,end), out hitInfo, Vector3.Distance(start,end), mask))
+				if(Physics.SphereCast(start, 1.0f, Helper.getDirectionTo(start,end), out hitInfo, Vector3.Distance(start,end), mask))
                 {
 					if(hitInfo.collider.GetComponent<Player>())
                     {
 
 						Player pl = hitInfo.collider.GetComponent<Player>();
 
-						if (pl.currentMode == PlayerModes.NORMAL && pl.speed.y < 0.1f)
+						Vector3 point = hitInfo.point;
+
+						if (pl.currentMode == PlayerModes.NORMAL && point.y > pl.transform.position.y + 0.75f && pl.acceleration.y < -0.05f)
 						{
 
 							float d = Vector3.Distance(start, hitInfo.point);
@@ -126,7 +130,7 @@ namespace Amy
 
 							Vector3 pos = getPosOnRailFromDistance(getDistanceFromNode(i) + d);
 
-							if (railProgress < 0.9f)
+							if (railProgress < 0.99f)
 							{
 
 								pl.changeCurrentMode(PlayerModes.RAIL);

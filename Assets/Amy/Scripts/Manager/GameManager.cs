@@ -84,6 +84,9 @@ namespace Amy
         public Cinemachine.CinemachineBlendDefinition blend_fast;
         public Cinemachine.CinemachineBlendDefinition blend_slow;
 
+        string dbg_tempMessage;
+        float dbg_tempMessageTime = 1.0f;
+
         public enum blend_mode
         {
             instant,
@@ -332,6 +335,24 @@ namespace Amy
             return true;
         }
 
+        private void OnGUI()
+        {
+            if (dbg_tempMessageTime <= 0.0f)
+                return;
+
+            dbg_tempMessageTime -= Time.unscaledDeltaTime;
+
+            Vector2 screenPos = new Vector2(Screen.currentResolution.width * 0.5f, Screen.currentResolution.height * 0.1f);
+
+            Helper.drawDebugText(screenPos, dbg_tempMessage);
+        }
+
+        public void dbg_showTempMessage(string msg)
+        {
+            dbg_tempMessage = msg;
+            dbg_tempMessageTime = 2.0f;
+        }
+
         void debugFunctions()
         {
             if (Input.GetKeyDown(KeyCode.F1))
@@ -357,7 +378,9 @@ namespace Amy
             //Switch girls.
             if (Input.GetKeyDown(KeyCode.F4))
             {
-                if(PlayerManager.Instance.currentCharacter == PlayableCharacter.Amy)
+                dbg_showTempMessage("SWITCH CHARACTERS");
+
+                if (PlayerManager.Instance.currentCharacter == PlayableCharacter.Amy)
                     PlayerManager.Instance.characterSwitch(PlayableCharacter.Cream);
                 else
                     PlayerManager.Instance.characterSwitch(PlayableCharacter.Amy);
@@ -372,6 +395,7 @@ namespace Amy
             //Randomize Day Events
             if (Input.GetKeyDown(KeyCode.F6))
             {
+                dbg_showTempMessage("RANDOMIZE DAY EVENTS");
                 PlayerManager.Instance.randomizeDayEvents();
                 PlayerManager.Instance.universeNumber = Random.Range(0, int.MaxValue);
                 PlayerManager.Instance.decidePlayerNPCLocation();
@@ -379,12 +403,17 @@ namespace Amy
 
             //How fucking brutal
             if (Input.GetKey(KeyCode.F7))
+            {
+                dbg_showTempMessage("KILL HER");
                 PlayerManager.Instance.killHer();
+            }
 
 
             //Heals
             if (Input.GetKey(KeyCode.F8))
             {
+                dbg_showTempMessage("UNLOCK ALL");
+
                 PlayerStatus pstats = PlayerManager.Instance.getCurrentPlayerStatus();
                 pstats.currentHealth = pstats.maxHealth;
                 pstats.currentMagic = pstats.maxMagic;
@@ -402,6 +431,8 @@ namespace Amy
             //ALL the things
             if (Input.GetKeyDown(KeyCode.F9))
             {
+                dbg_showTempMessage("ALL ITEMS");
+
                 PlayerManager.Instance.mPlayerInstance.getStatus().items.Clear();
 
                 foreach (ItemData i in systemData.itemData)
@@ -414,6 +445,8 @@ namespace Amy
             
             if (Input.GetKeyDown(KeyCode.F10))
             {
+                dbg_showTempMessage("SPAWN SISTER");
+
                 Transform checkPoint = PlayerManager.Instance.playerCheckpoint;
 
                 int shimaiCount = 0;
@@ -465,7 +498,9 @@ namespace Amy
             //Freecam
             if (Input.GetKeyDown(KeyCode.F11))
             {
-                if(!freeCam)
+                
+
+                if (!freeCam)
                 {
                     GameObject inst = GameObject.Instantiate(systemData.RES_freeCamera);
                     freeCam = inst.GetComponent<CameraFree>();
@@ -473,10 +508,12 @@ namespace Amy
 
                 if (!freeCam.gameObject.activeInHierarchy)
                 {
+                    dbg_showTempMessage("FREECAM ENABLED");
                     freeCam.gameObject.SetActive(true);
                 }
                 else
                 {
+                    dbg_showTempMessage("FREECAM DISABLED");
                     freeCam.gameObject.SetActive(false);
                 }
 

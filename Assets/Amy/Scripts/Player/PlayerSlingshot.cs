@@ -313,13 +313,28 @@ namespace Amy
 			ammoLoaded = true;
 		}
 
+		void resetToNormalMode()
+        {
+			mPlayer.changeCurrentMode(PlayerModes.NORMAL);
+			mPlayer.mAnimator.Play("Idle");
+			mPlayer.resetGroundFlags();
+		}
+
 		void handleInput()
         {
 			if (GameManager.Instance.playerInputDisabled)
+			{
+				resetToNormalMode();
 				return;
+			}
 
 			if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
+			{
+				resetToNormalMode();
 				return;
+			}
+
+
 
 			float camX = 0;
 			float camY = 0;
@@ -327,10 +342,16 @@ namespace Amy
 			float sensitivity = 256;
 
 			if (GameManager.Instance.cameraInputDisabled)
+			{
+				resetToNormalMode();
 				return;
+			}
 
 			if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
+			{
+				resetToNormalMode();
 				return;
+			}
 
 			float shoot = Input.GetAxis("Shoot");
 
@@ -412,6 +433,8 @@ namespace Amy
 					mPlayer.groundAttack();
 					return;
 				}
+
+
 			}
 
 			if(currentState == state.RELOAD)

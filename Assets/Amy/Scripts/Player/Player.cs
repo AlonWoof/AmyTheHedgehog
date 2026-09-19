@@ -377,7 +377,6 @@ namespace Amy
 			isHammerJumping = false;
 			isAttacking = false;
 			isHammerSpin = false;
-			canAirAttack = false;
 			framesAirborne = 0;
 			framesGrounded = 10;
 			jumpTimer = 0.0f;

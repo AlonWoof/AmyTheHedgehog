@@ -211,11 +211,13 @@ namespace Amy
 
         public float getCondition()
         {
-            float healthFac = currentHealth / maxHealth;
-            float staminaFac = currentMagic / maxMagic;
-
+            //float healthFac = currentHealth / maxHealth;
+            //float staminaFac = currentMagic / maxMagic;
+            
             //Average of health and stamina.
-            return (healthFac + staminaFac) * 0.5f;
+            //return (healthFac + staminaFac) * 0.5f;
+
+            return currentHealth / maxHealth;
         }
 
         public void determineNPCLocation()
@@ -443,6 +445,7 @@ namespace Amy
         void Update()
     	{
             handleStealthIndex();
+            
 
             if (lastOrgasmCooldown > 0.0f)
                 lastOrgasmCooldown -= Time.deltaTime;
@@ -460,7 +463,7 @@ namespace Amy
             updatePlayTime();
             handleItemMenu();
 
-            
+            getCurrentPlayerStatus().clampValues();
         }
 
         void updateCameraMode()

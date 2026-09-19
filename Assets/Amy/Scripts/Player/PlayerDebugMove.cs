@@ -12,6 +12,8 @@ namespace Amy
         public Vector3 mVelocity;
         public float moveSpeed = 12.0f;
 
+        float moveSpeedMult = 1.0f;
+
         // Start is called before the first frame update
         public void Start()
         {
@@ -81,10 +83,18 @@ namespace Amy
             //Veritcal movement
 
             if (Input.GetKey(KeyCode.KeypadPlus))
-                mVelocity.y = 1.0f;
+                mVelocity.y = 1.0f * moveSpeedMult;
 
             if (Input.GetKey(KeyCode.KeypadMinus))
-                mVelocity.y = -1.0f;
+                mVelocity.y = -1.0f * moveSpeedMult;
+
+            if (Input.GetKey(KeyCode.Keypad1))
+                moveSpeedMult -= 0.5f * Time.deltaTime;
+
+            if (Input.GetKey(KeyCode.Keypad3))
+                moveSpeedMult += 0.5f * Time.deltaTime;
+
+            moveSpeedMult = Mathf.Clamp(moveSpeedMult, 0.5f, 10.0f);
         }
 
         // Update is called once per frame
@@ -93,7 +103,19 @@ namespace Amy
             if (mVelocity.magnitude < 0.1f)
                 return;
 
-            mRigidBody.transform.position += mVelocity * (moveSpeed * Time.fixedDeltaTime);
+            mRigidBody.transform.position += mVelocity * ((moveSpeed * moveSpeedMult) * Time.fixedDeltaTime);
+        }
+
+
+        private void OnGUI()
+        {
+            Vector2 screenPos = new Vector2(Screen.currentResolution.width * 0.1f, Screen.currentResolution.height * 0.5f);
+
+            string dbgText = "DEBUG MOVE\n";
+            dbgText += "POS X:" + transform.position.x + " Y: " + transform.position.y + " Z: " + transform.position.z + "\n";
+            dbgText += "MOVE SPEED: " + (moveSpeed * moveSpeedMult) + "\n";
+
+            Helper.drawDebugText(screenPos, dbgText);
         }
 
 

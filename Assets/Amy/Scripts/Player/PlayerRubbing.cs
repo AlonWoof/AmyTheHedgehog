@@ -35,7 +35,6 @@ namespace Amy
 			Scared,
 			DirtyPlace,
 			DirtyAmy,
-			Tired,
 			Cream
         }
 
@@ -71,8 +70,6 @@ namespace Amy
 
 			//Sometimes a girl needs a little break~
 			Timing.RunCoroutine(doStartRubbing().CancelWith(gameObject));
-			
-
 
 		}
 
@@ -220,13 +217,6 @@ namespace Amy
 				return false;
 			}
 
-			if(pstats.currentMagic < magicCost)
-            {
-				showCantMasturbateMessage(cantMasturbateReason.Tired);
-				return false;
-            }
-
-
 			return true;
 
         }
@@ -353,10 +343,6 @@ namespace Amy
 					reasonMessage = "I'm too scared!";
 					break;
 
-				case cantMasturbateReason.Tired:
-					reasonMessage = "I'm too tired, even for that...";
-					break;
-
 				case cantMasturbateReason.Cream:
 					reasonMessage = "I can't do that in front of Cream!";
 					break;
@@ -374,7 +360,6 @@ namespace Amy
             {
 				yield return 0f;
             }
-
 
         }
 
