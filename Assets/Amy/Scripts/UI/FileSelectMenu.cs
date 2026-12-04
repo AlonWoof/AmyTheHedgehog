@@ -59,7 +59,7 @@ namespace Amy
 			{
 				currentChoice--;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				updateHighlighted();
 
 			}
@@ -68,7 +68,7 @@ namespace Amy
 			{
 				currentChoice++;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				updateHighlighted();
 
 			}
@@ -129,7 +129,7 @@ namespace Amy
 			selectionDisabled = true;
 
 			warningDialog.gameObject.SetActive(true);
-			sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_menuAppear);
+			sfx.PlayOneShot(SystemData.Instance.AUDIO_menuAppear);
 
 			while (!warningDialog.choiceConfirmed)
             {

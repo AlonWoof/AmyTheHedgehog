@@ -38,9 +38,9 @@ namespace Amy
 			obstacleCol = LayerMask.GetMask("Collision", "NonWalkable");
 
 			//DEBUG CODE VERY DANGEROPS
-			//GameManager.getSystemData().YumeParams_Easy = GameManager.getSystemData().YumeParams;
-			//GameManager.getSystemData().YumeParams_Medium = GameManager.getSystemData().YumeParams;
-			//GameManager.getSystemData().YumeParams_Hard = GameManager.getSystemData().YumeParams;
+			//SystemData.Instance.YumeParams_Easy = SystemData.Instance.YumeParams;
+			//SystemData.Instance.YumeParams_Medium = SystemData.Instance.YumeParams;
+			//SystemData.Instance.YumeParams_Hard = SystemData.Instance.YumeParams;
 		}
 
         public void handleVirtualButtons()

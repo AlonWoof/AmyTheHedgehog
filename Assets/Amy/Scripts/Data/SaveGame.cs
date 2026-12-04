@@ -202,7 +202,7 @@ namespace Amy
 			if (saveIndex < 0)
 				return;
 
-			GameObject.Instantiate(GameManager.Instance.systemData.RES_NowSaving);
+			GameObject.Instantiate(SystemData.Instance.RES_NowSaving);
 
 			string dataPath = Application.persistentDataPath + "/AmySavey" + saveIndex + ".dat";
 			Debug.Log(dataPath);
@@ -254,7 +254,7 @@ namespace Amy
 
 		public static void writeConfigFile()
 		{
-			GameObject.Instantiate(GameManager.Instance.systemData.RES_NowSaving);
+			GameObject.Instantiate(SystemData.Instance.RES_NowSaving);
 
 			string dataPath = Application.persistentDataPath + "/AmyConfig.dat";
 			Debug.Log(dataPath);
@@ -339,13 +339,13 @@ namespace Amy
 
 		public static void writePlayerStatus(PlayerStatus pStats,ref BinaryWriter writer)
         {
-			writer.Write(pStats.currentHealth);
+			writer.Write(pStats.currentComfort);
 			writer.Write(pStats.currentMagic);
-			writer.Write(pStats.statusFX);
-			writer.Write(pStats.sickTimeLeft);
-			writer.Write(pStats.recentOrgasmTimeLeft);
-			writer.Write(pStats.goodFoodTimeLeft);
-			writer.Write(pStats.timeSpentResting);
+			writer.Write((int)pStats.statusFX);
+			//writer.Write(pStats.sickTimeLeft);
+			//writer.Write(pStats.recentOrgasmTimeLeft);
+			//writer.Write(pStats.goodFoodTimeLeft);
+			//writer.Write(pStats.timeSpentResting);
 
 			if (pStats.items == null)
 				pStats.items = new List<ItemData>();
@@ -361,13 +361,13 @@ namespace Amy
 
 		public static void readPlayerStatus(PlayerStatus pStats, ref BinaryReader reader)
         {
-			pStats.currentHealth = reader.ReadSingle();
+			pStats.currentComfort = reader.ReadSingle();
 			pStats.currentMagic = reader.ReadSingle();
-			pStats.statusFX = reader.ReadInt32();
-			pStats.sickTimeLeft = reader.ReadSingle();
-			pStats.recentOrgasmTimeLeft = reader.ReadSingle();
-			pStats.goodFoodTimeLeft = reader.ReadSingle();
-			pStats.timeSpentResting = reader.ReadSingle();
+			pStats.statusFX = (PlayerStatusFX)reader.ReadInt32();
+			//pStats.sickTimeLeft = reader.ReadSingle();
+			//pStats.recentOrgasmTimeLeft = reader.ReadSingle();
+			//pStats.goodFoodTimeLeft = reader.ReadSingle();
+			//pStats.timeSpentResting = reader.ReadSingle();
 
 			if (pStats.items == null)
 				pStats.items = new List<ItemData>();

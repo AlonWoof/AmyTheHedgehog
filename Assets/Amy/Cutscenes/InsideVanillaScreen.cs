@@ -38,8 +38,8 @@ namespace Amy
 		void processSleeping()
 		{
 			//60 second nap
-			PlayerManager.Instance.processSleeping(PlayerManager.Instance.AmyStatus, 60.0f);
-			PlayerManager.Instance.processSleeping(PlayerManager.Instance.CreamStatus, 60.0f);
+			//PlayerManager.Instance.processSleeping(PlayerManager.Instance.AmyStatus, 60.0f);
+			//PlayerManager.Instance.processSleeping(PlayerManager.Instance.CreamStatus, 60.0f);
 
 		}
 	}

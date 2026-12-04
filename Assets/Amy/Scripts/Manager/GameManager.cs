@@ -69,11 +69,9 @@ namespace Amy
         public bool debugMode = false;
 
         public GameConfig config;
-        public SystemData systemData;
 
         bool[] analogStickState;
         bool[] analogStickFirstFrame;
-
 
 
         AudioSource bgmSource;
@@ -121,19 +119,9 @@ namespace Amy
 
         }
 
-        public static SystemData LoadSystemDataStandalone()
-        {
-            return Resources.Load("SystemData") as SystemData;
-        }
-
         void Awake()
         {
-            Debug.Log("Loading System Data...");
-            systemData = Resources.Load("SystemData") as SystemData;
-            //systemAudio = gameObject.AddComponent<AudioSource>();
             config = new GameConfig();
-
-            
             mainCamera = spawnMainCamera();
 
             /*
@@ -147,7 +135,7 @@ namespace Amy
             systemSoundSource.spatialBlend = 0.0f;
             systemSoundSource.volume = 0.75f;
             systemSoundSource.playOnAwake = false;
-            systemSoundSource.outputAudioMixerGroup = systemData.AUDIO_MenuSFXMixer.outputAudioMixerGroup;
+            systemSoundSource.outputAudioMixerGroup = SystemData.Instance.AUDIO_MenuSFXMixer.outputAudioMixerGroup;
             
 
             analogStickState = new bool[8];
@@ -178,7 +166,7 @@ namespace Amy
             }
             
 
-            GameObject inst = GameObject.Instantiate(systemData.RES_mainCamera);
+            GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_mainCamera);
             DontDestroyOnLoad(inst);
 
             inst.tag = "MainCamera";
@@ -246,7 +234,7 @@ namespace Amy
             
 
             
-            systemData.AUDIO_GameSFXMixer.SetFloat("GameSFXVolume",  gameSFXVolume);
+            SystemData.Instance.AUDIO_GameSFXMixer.SetFloat("GameSFXVolume",  gameSFXVolume);
         }
 
         public void pauseGame()
@@ -390,6 +378,7 @@ namespace Amy
             if (Input.GetKeyDown(KeyCode.F5))
             {
                 //PlayerManager.Instance.daysTilMenstruation = 0;
+                
             }
 
             //Randomize Day Events
@@ -415,7 +404,7 @@ namespace Amy
                 dbg_showTempMessage("UNLOCK ALL");
 
                 PlayerStatus pstats = PlayerManager.Instance.getCurrentPlayerStatus();
-                pstats.currentHealth = pstats.maxHealth;
+                pstats.currentComfort = pstats.getMaxComfort();
                 pstats.currentMagic = pstats.maxMagic;
 
                 PlayerManager.Instance.hasHammer = true;
@@ -435,7 +424,7 @@ namespace Amy
 
                 PlayerManager.Instance.mPlayerInstance.getStatus().items.Clear();
 
-                foreach (ItemData i in systemData.itemData)
+                foreach (ItemData i in SystemData.Instance.itemData)
                 {
                     PlayerManager.Instance.mPlayerInstance.getStatus().addItem(i.getHash());
                 }
@@ -502,7 +491,7 @@ namespace Amy
 
                 if (!freeCam)
                 {
-                    GameObject inst = GameObject.Instantiate(systemData.RES_freeCamera);
+                    GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_freeCamera);
                     freeCam = inst.GetComponent<CameraFree>();
                 }
 
@@ -706,28 +695,23 @@ namespace Amy
 
                 if(rand % 3 == 0)
                 { 
-                    GameManager.getSystemData().YumeParams.ingameModel = GameManager.getSystemData().YumeRace_EasyModel;
+                    SystemData.Instance.YumeParams.ingameModel = SystemData.Instance.YumeRace_EasyModel;
                 }
 
                 if((rand + 1) % 3 == 0)
                 {
-                    GameManager.getSystemData().YumeParams.ingameModel = GameManager.getSystemData().YumeRace_MediumModel;
+                    SystemData.Instance.YumeParams.ingameModel = SystemData.Instance.YumeRace_MediumModel;
                 }
 
                 if((rand + 2) % 3 == 0)
                 {
-                    GameManager.getSystemData().YumeParams.ingameModel = GameManager.getSystemData().YumeRace_HardModel;
+                    SystemData.Instance.YumeParams.ingameModel = SystemData.Instance.YumeRace_HardModel;
                 }
 
 
                 Timing.RunCoroutine(loadSceneRoutine(sceneName, whiteFade, delayBeforeLoading), Segment.RealtimeUpdate);
             }
 
-
-            public static SystemData getSystemData()
-            {
-                return GameManager.Instance.systemData;
-            }
 
             public void fadeGameAudio(bool fadeIn, float fadeTime)
             {
@@ -887,7 +871,7 @@ namespace Amy
                 if (PlayerManager.Instance.getStoryFlag("PROLOGUE_DONE"))
                 {
 
-                    GameObject inst = GameObject.Instantiate(systemData.RES_RingBankTransferScene);
+                    GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_RingBankTransferScene);
 
                     BankTransferScene bankTransfer = inst.GetComponentInChildren<BankTransferScene>();
 
@@ -911,6 +895,7 @@ namespace Amy
 
             float waitTime = 0.1f;
 
+            /*
             if (PlayerManager.Instance.isBadDay())
             {
                 rng = Random.Range(0, 100);
@@ -923,6 +908,7 @@ namespace Amy
                 }
 
             }
+            */
 
             if (playerShouldSpawn)
             {

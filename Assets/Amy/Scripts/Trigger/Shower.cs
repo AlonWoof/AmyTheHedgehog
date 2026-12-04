@@ -70,18 +70,10 @@ namespace Amy
 
 			yield return Timing.WaitForSeconds(5);
 
-			while (pl.getStatus().dirtiness > 0.0f)
-            {
-				pl.getStatus().dirtiness -= (Time.deltaTime * cleanDirtRate);
-				pl.getStatus().currentMagic += (Time.deltaTime * staminaRegenRate);
-				wetfx.desiredWetness = 1.0f;
-				yield return 0f;
-			}
-
-			wetfx.desiredWetness = 1.0f;
-
 			pl.getStatus().dirtiness = 0.0f;
-			yield return Timing.WaitForSeconds(3);
+			pl.getStatus().unSetStatusEffect(PlayerStatusFX.Dirty);
+			
+			yield return Timing.WaitForSeconds(5);
 
 			pl.mAnimator.CrossFade("Idle", 0.2f);
 			pl.updateExpression();

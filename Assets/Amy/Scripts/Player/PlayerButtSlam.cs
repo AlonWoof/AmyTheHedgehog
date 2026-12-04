@@ -42,7 +42,7 @@ namespace Amy
 
 			if (!buttSlamAura)
 			{
-				buttSlamAura = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_creamButtSlamAura);
+				buttSlamAura = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_creamButtSlamAura);
 				buttSlamAura.transform.SetParent(transform);
 				buttSlamAura.transform.position = transform.position;
 				buttSlamAura.transform.rotation = transform.rotation;
@@ -118,7 +118,7 @@ namespace Amy
 
 			mPlayer.acceleration.y = 0.0f;
 			mAnimator.Play("ButtSlam_Impact");
-			SpawnFX(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_creamButtSlamImpact);
+			SpawnFX(SystemData.Instance.RES_AmyPlayerFX.fx_creamButtSlamImpact);
 
 			yield return Timing.WaitForSeconds(0.05f);
 
@@ -148,6 +148,7 @@ namespace Amy
 			mPlayer.applyFriction();
 			mPlayer.updatePosition();
 			mPlayer.updateRotation();
+			mPlayer.checkIfUnderwater();
 		}
 
         private void Update()
@@ -155,7 +156,7 @@ namespace Amy
 			if(!checkGrounded())
 				mPlayer.setVelocityDirectly(Vector3.down * 8.0f);
 
-			mPlayer.checkIfUnderwater();
+			
 		}
 
 

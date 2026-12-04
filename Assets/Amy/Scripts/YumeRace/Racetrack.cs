@@ -120,25 +120,25 @@ namespace Amy
 				PlayerManager.Instance.mPlayerInstance.tpc.centerBehindPlayer();
 			}
 
-			PlayerParameters cpar = GameManager.getSystemData().YumeParams_Easy;
+			PlayerParameters cpar = SystemData.Instance.YumeParams_Easy;
 
 			switch (difficulty)
 			{
 				case RaceDifficulty.Easy:
-					GameManager.getSystemData().YumeParams.ingameModel = GameManager.getSystemData().YumeRace_EasyModel;
-					cpar = GameManager.getSystemData().YumeParams_Easy;
+					SystemData.Instance.YumeParams.ingameModel = SystemData.Instance.YumeRace_EasyModel;
+					cpar = SystemData.Instance.YumeParams_Easy;
 					easyModeSetup.Invoke();
 					break;
 
 				case RaceDifficulty.Medium:
-					GameManager.getSystemData().YumeParams.ingameModel = GameManager.getSystemData().YumeRace_MediumModel;
-					cpar = GameManager.getSystemData().YumeParams_Medium;
+					SystemData.Instance.YumeParams.ingameModel = SystemData.Instance.YumeRace_MediumModel;
+					cpar = SystemData.Instance.YumeParams_Medium;
 					mediumModeSetup.Invoke();
 					break;
 
 				case RaceDifficulty.Hard:
-					GameManager.getSystemData().YumeParams.ingameModel = GameManager.getSystemData().YumeRace_HardModel;
-					cpar = GameManager.getSystemData().YumeParams_Hard;
+					SystemData.Instance.YumeParams.ingameModel = SystemData.Instance.YumeRace_HardModel;
+					cpar = SystemData.Instance.YumeParams_Hard;
 					hardModeSetup.Invoke();
 					break;
 			}

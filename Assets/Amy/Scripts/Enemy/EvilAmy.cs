@@ -286,24 +286,22 @@ namespace Amy
 		}
 
 		//FUCKING RUN
-
 		IEnumerator<float> doStartChase()
         {
 			Player pl = PlayerManager.Instance.getPlayer();
 			MusicManager.Instance.changeSongs(BGM_HURRYUP,0.01f);
 			yield return 0f;
 
-			pl.getStatus().setStatusEffect(PlayerStatusFX.Scared);
-			pl.mVoice.playVoice(pl.mVoice.scared, true);
-			pl.updateExpression();
+			PlayerManager.Instance.inflictScaredStatus(pl);
 			currentMode = EvilAmyMode.Chase;
+            chaseTimeLeft = 10.0f;
         }
 
 		void chaseUpdate()
         {
 
 			Player pl = PlayerManager.Instance.getPlayer();
-			pl.getStatus().scaredTimeLeft = 60.0f;
+			//pl.getStatus().scaredTimeLeft = 60.0f;
 
 			float speedBoost = (timeSpentChasing / 60.0f) * 6.0f;
 
@@ -313,7 +311,7 @@ namespace Amy
 			timeSpentChasing += Time.deltaTime;
 
 			if (EnemyHelpers.isPlayerVisible(pl, headNode, getModeFOV(), getModeViewDist()))
-				chaseTimeLeft = 5.0f;
+				chaseTimeLeft = Mathf.Clamp(chaseTimeLeft, 5.0f, 30.0f);
 			else
             {
 				chaseTimeLeft -= Time.deltaTime;
@@ -333,7 +331,8 @@ namespace Amy
 			if (currentMode != EvilAmyMode.Chase)
 			{
 				changeMode(EvilAmyMode.Chase);
-				lastKnownPosition = PlayerManager.Instance.getPlayer().transform.position;
+                chaseTimeLeft = 30.0f;
+                lastKnownPosition = PlayerManager.Instance.getPlayer().transform.position;
 			}
 		}
 
@@ -343,7 +342,6 @@ namespace Amy
             {
 				Timing.RunCoroutine(doDeathSequence().CancelWith(gameObject), Segment.RealtimeUpdate);
             }
-
         }
 
 

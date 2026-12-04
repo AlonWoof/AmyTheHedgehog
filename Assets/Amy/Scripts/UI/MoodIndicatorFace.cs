@@ -53,7 +53,7 @@ namespace Amy
 				return;
 
 
-			float fac = pStats.getCondition();
+			float fac = 1.0f;// pStats.getCondition();
 
 			if (fac > 0.9f)
 			{

@@ -13,14 +13,13 @@ namespace Amy
 	{
 		public List<Enemy> nearbyEnemies;
 		public List<Vibes> nearbyVibes;
+		public List<NPC> nearbyNPCs;
 		public List<Activatible> nearbyActivatibles;
 
 		public Enemy closestEnemy = null;
 		public Activatible closestActivatible = null;
 		public LookPoint closestLookPoint = null;
 
-
-		public int visibleNPCCount = 0;
 
 		public float detectRadius = 20.0f;
 		public float lookRadius = 5.0f;
@@ -34,6 +33,7 @@ namespace Amy
 			nearbyEnemies = new List<Enemy>();
 			nearbyVibes = new List<Vibes>();
 			nearbyActivatibles = new List<Activatible>();
+			nearbyNPCs = new List<NPC>();
 			refreshLists();
 		}
 	
@@ -51,14 +51,11 @@ namespace Amy
 				timeTilUpdate -= Time.deltaTime;
             }
 
-			if(Time.frameCount % 30 == 0)
-            {
-
-			}
 
 			refreshClosestEnemy();
 			refreshClosestActivatible();
 			refreshLookatTarget();
+			checkNPCVisibility();
 
 			updateVibes();
 
@@ -69,6 +66,7 @@ namespace Amy
 			nearbyActivatibles.Clear();
 			nearbyEnemies.Clear();
 			nearbyVibes.Clear();
+			nearbyNPCs.Clear();
 
 			foreach(Activatible a in FindObjectsOfType<Activatible>())
             {
@@ -94,10 +92,16 @@ namespace Amy
 				}
 			}
 
-			refreshClosestLookPoint();
+            foreach (NPC v in FindObjectsOfType<NPC>())
+            {
+                if (Vector3.Distance(transform.position, v.transform.position) < detectRadius)
+                {
+                    nearbyNPCs.Add(v);
+                }
+            }
+
+            refreshClosestLookPoint();
 			
-			
-			isVisibleToNPC();
 		}
 
 		public int getNearbyEnemyCount()
@@ -209,12 +213,15 @@ namespace Amy
 			}
 		}
 
-		public bool isVisibleToNPC(float range = 64.0f)
+		public void checkNPCVisibility(float range = 64.0f)
         {
-			visibleNPCCount = 0;
-			bool ret = false;
+			PlayerStatus pStats = mPlayer.getStatus();
 
-			foreach (NPC n in FindObjectsOfType<NPC>())
+			int visibleNPCCount = 0;
+
+            nearbyNPCs.RemoveAll(n => n == null);
+
+            foreach (NPC n in nearbyNPCs)
             {
 				Vector3 dir = Helper.getHorizontalDirectionTo(n.transform.position, transform.position);
 
@@ -233,7 +240,6 @@ namespace Amy
 						{
 							if (hitInfo.collider.gameObject == gameObject)
 							{
-								ret = true;
 								visibleNPCCount++;
 							}
 						}
@@ -241,9 +247,8 @@ namespace Amy
 				}
             }
 
-			return ret;
+			pStats.seenByCount = visibleNPCCount;
         }
-
 		public void refreshClosestEnemy()
         {
 			closestEnemy = null;

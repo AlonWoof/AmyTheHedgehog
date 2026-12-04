@@ -75,7 +75,7 @@ public class FootstepFX : MonoBehaviour
     void Start()
     {
         animator = GetComponent<Animator>();
-        footFXRes = GameManager.Instance.systemData.RES_footstepFX;
+        footFXRes = SystemData.Instance.RES_footstepFX;
 
         if (gameObject.GetComponent<Player>())
         {

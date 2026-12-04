@@ -67,9 +67,9 @@ namespace Amy
 
 		public void updateStatusScreen()
         {
-			healthText.text = Mathf.RoundToInt(pstats.currentHealth) + " / " + Mathf.RoundToInt(pstats.maxHealth);
+			healthText.text = Mathf.RoundToInt(pstats.currentComfort) + " / " + Mathf.RoundToInt(pstats.getMaxComfort());
 			staminaText.text = Mathf.RoundToInt(pstats.currentMagic) + " / " + Mathf.RoundToInt(pstats.maxMagic);
-			moodText.text = PlayerManager.Instance.getMoodLabel();
+			//moodText.text = PlayerManager.Instance.getMoodLabel();
 
         }
 

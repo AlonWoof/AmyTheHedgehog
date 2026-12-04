@@ -52,7 +52,7 @@ namespace Amy
 			PlayerStatus pStats = PlayerManager.Instance.getCurrentPlayerStatus();
 
 
-			desiredExcitement *= pStats.getCondition();
+			desiredExcitement *= (pStats.currentComfort / PlayerStatus.MAX_COMFORT) * 1.5f;
 
 			desiredExcitement = Mathf.Clamp(desiredExcitement, 0.25f, 3.0f);
 

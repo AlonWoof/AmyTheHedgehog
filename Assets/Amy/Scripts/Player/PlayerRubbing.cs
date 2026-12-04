@@ -47,7 +47,7 @@ namespace Amy
 
 			if (!cunnyDripFX)
 			{
-				cunnyDripFX = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_cunnyDrip);
+				cunnyDripFX = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_cunnyDrip);
 				cunnyDripFX.transform.SetParent(mPlayer.getBoneByName("hips"));
 				cunnyDripFX.transform.localPosition = Vector3.zero;
 				cunnyDripFX.transform.localRotation = Quaternion.identity;
@@ -119,16 +119,12 @@ namespace Amy
 
 			float effectTime = Helper.minutesToSeconds(5);
 
-			//Really hit the spot <3
-			if (mPlayer.getStatus().checkStatusEffect(PlayerStatusFX.Horny))
-			{
-				mPlayer.getStatus().unSetStatusEffect(PlayerStatusFX.Horny);
-				mPlayer.getStatus().setStatusEffect(PlayerStatusFX.RecentOrgasm);
-				mPlayer.getStatus().recentOrgasmTimeLeft = Helper.minutesToSeconds(10);
-			}
+            //Really hit the spot <3
+            mPlayer.getStatus().unSetStatusEffect(PlayerStatusFX.Horny);
+            mPlayer.getStatus().setStatusEffect(PlayerStatusFX.RecentOrgasm);
 
 
-			cunnyDripFX.SetActive(false);
+            cunnyDripFX.SetActive(false);
 			mAnimator.CrossFade("Idle", 0.2f);
 			yield return Timing.WaitForSeconds(0.1f);
 
@@ -170,7 +166,7 @@ namespace Amy
 			//if (pstats.checkStatusEffect(PlayerStatusFX.Horny))
 			//	return true;
 
-			//if (pstats.currentHealth < pstats.maxHealth * 0.75f)
+			//if (pstats.currentComfort < pstats.getMaxComfort() * 0.75f)
 			//	return true;
 
 			//if (PlayerManager.Instance.getStoryFlag(StoryFlag.SADX_NUDE))
@@ -192,7 +188,7 @@ namespace Amy
 				return false;
 			}
 
-			if (mPlayer.areaDetector.isVisibleToNPC())
+			if (mPlayer.getStatus().seenByCount > 0)
 			{
 				showCantMasturbateMessage(cantMasturbateReason.Public);
 				return false;
@@ -250,7 +246,7 @@ namespace Amy
 		void Update()
 	    {
 
-			float healRate = 5.0f;
+			float healRate = 0.0f;
 			float animProgress = mAnimator.GetFloat("animProgress");
 			float rumbleStrength = 0.5f;
 
@@ -293,7 +289,7 @@ namespace Amy
             }
 
 
-			mPlayer.getStatus().currentHealth += healRate * (Time.deltaTime * animProgress);
+			mPlayer.getStatus().currentComfort += healRate * (Time.deltaTime * animProgress);
 
 			if (Gamepad.current != null)
 				Gamepad.current.SetMotorSpeeds(animProgress * rumbleStrength, animProgress * rumbleStrength);

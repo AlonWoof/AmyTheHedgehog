@@ -86,7 +86,7 @@ public static class Helper
     public static void drawDebugText(Vector2 pos, string txt)
     {
 
-        GUI.Label(new Rect(pos.x, pos.y, pos.x + 1000, pos.y + 2000), txt, Amy.GameManager.Instance.systemData.debugTextStyle);
+        GUI.Label(new Rect(pos.x, pos.y, pos.x + 1000, pos.y + 2000), txt, Amy.SystemData.Instance.debugTextStyle);
     }
 
     public static float GetCurrentAnimatorTime(Animator targetAnim, int layer = 0)

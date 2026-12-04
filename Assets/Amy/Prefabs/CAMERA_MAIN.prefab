@@ -12,9 +12,9 @@ GameObject:
   - component: {fileID: 1766052433}
   - component: {fileID: 1766052432}
   - component: {fileID: 5577889764230435499}
-  - component: {fileID: 3381682076170620674}
+  - component: {fileID: 543536098}
   m_Layer: 20
-  m_Name: FearFX
+  m_Name: ComfortFX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76,9 +76,9 @@ MonoBehaviour:
   sharedProfile: {fileID: 11400000, guid: 552c90c443c19104ba293e717d0d5392, type: 2}
   isGlobal: 0
   blendDistance: 0
-  weight: 0
+  weight: 1
   priority: 0
---- !u!114 &3381682076170620674
+--- !u!114 &543536098
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -87,9 +87,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 1766052431}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f61a23e874c28b4794cb901792630d2, type: 3}
+  m_Script: {fileID: 11500000, guid: 8779a8db4c908794fa25ca97e311276b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  blendSpeed: 3.5
+  critPulseSpeed: 4.5
+  critPulseAmount: 0.08
 --- !u!1 &6520535683780218669
 GameObject:
   m_ObjectHideFlags: 0

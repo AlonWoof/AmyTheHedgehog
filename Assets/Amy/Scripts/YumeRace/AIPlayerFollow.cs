@@ -44,7 +44,7 @@ namespace Amy
 			if(mPlayer.currentMode == PlayerModes.KILLED)
             {
 				mPlayer.transform.position = mPlayer.lastSafeGroundPosition;
-				mPlayer.getStatus().currentHealth = mPlayer.getStatus().maxHealth;
+				mPlayer.getStatus().currentComfort = mPlayer.getStatus().getMaxComfort();
 
 				mPlayer.changeCurrentMode(PlayerModes.NORMAL);
             }

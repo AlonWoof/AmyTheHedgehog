@@ -143,7 +143,7 @@ namespace Amy
 			//if (mPlayer.getStatus().checkStatusEffect(PlayerStatusFX.Horny))
 			//	masturbateTime = 8.0f;
 
-			//if (mPlayer.getStatus().currentHealth < mPlayer.getStatus().maxHealth * 0.75f)
+			//if (mPlayer.getStatus().currentComfort < mPlayer.getStatus().getMaxComfort() * 0.75f)
 			//	masturbateTime = 8.0f;
 
 			if (idleCounter > masturbateTime)

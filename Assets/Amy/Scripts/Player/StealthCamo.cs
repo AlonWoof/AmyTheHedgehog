@@ -25,14 +25,14 @@ namespace Amy
 		// Start is called before the first frame update
 		void OnEnable()
 	    {
+            enabled = false;
+            //if(!PlayerManager.Instance.getCurrentPlayerStatus().checkStatusEffect(PlayerStatusFX.Invisible))
+            // {
+            //	enabled = false;
+            //	return;
+            // }
 
-			if(!PlayerManager.Instance.getCurrentPlayerStatus().checkStatusEffect(PlayerStatusFX.Invisible))
-            {
-				enabled = false;
-				return;
-            }
-
-			getBaseComponents();
+            getBaseComponents();
 			timeLeft = maxTime;
 
 			mats = new List<Material>();
@@ -66,7 +66,7 @@ namespace Amy
 				mats[i].shader = originalShaders[i];
 			}
 
-			PlayerManager.Instance.getCurrentPlayerStatus().unSetStatusEffect(PlayerStatusFX.Invisible);
+			//PlayerManager.Instance.getCurrentPlayerStatus().unSetStatusEffect(PlayerStatusFX.Invisible);
 		}
 
 		bool isValidShader(string str)

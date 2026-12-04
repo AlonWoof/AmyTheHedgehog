@@ -43,7 +43,7 @@ namespace Amy
                 inst.transform.position = transform.position + Vector3.up * 0.65f;
 
                 voiceSource = inst.AddComponent<AudioSource>();
-                voiceSource.outputAudioMixerGroup = GameManager.Instance.systemData.AUDIO_Group_Voice;
+                voiceSource.outputAudioMixerGroup = SystemData.Instance.AUDIO_Group_Voice;
                 voiceSource.spatialBlend = 0.0f;
                 voiceSource.priority = 1;
             }

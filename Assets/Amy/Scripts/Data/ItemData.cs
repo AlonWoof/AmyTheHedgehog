@@ -69,7 +69,7 @@ namespace Amy
 		public static ItemData getItemData(int hash)
         {
 
-			foreach (ItemData i in GameManager.Instance.systemData.itemData)
+			foreach (ItemData i in SystemData.Instance.itemData)
 			{
 				if (Animator.StringToHash(i.name.ToLower()) == hash)
 				{

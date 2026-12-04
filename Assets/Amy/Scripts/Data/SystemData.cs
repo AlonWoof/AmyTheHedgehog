@@ -42,6 +42,18 @@ namespace Amy
     [CreateAssetMenu(fileName = "SystemData", menuName = "SystemData", order = 51)]
     public class SystemData : ScriptableObject
     {
+
+        private static SystemData _instance;
+        public static SystemData Instance
+        {
+            get
+            {
+                if (_instance == null)
+                    _instance = Resources.Load<SystemData>("SystemData");
+                return _instance;
+            }
+        }
+
         [Header("Player")]
         public PlayerParameters AmyParams;
         public PlayerParameters CreamParams;

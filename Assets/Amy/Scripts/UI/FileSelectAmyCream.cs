@@ -12,8 +12,6 @@ namespace Amy
 	public class FileSelectAmyCream : MonoBehaviour
 	{
 
-		
-		
 		// Start is called before the first frame update
 	    void Start()
 	    {

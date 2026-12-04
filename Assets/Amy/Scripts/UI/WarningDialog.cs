@@ -63,7 +63,7 @@ namespace Amy
 			{
 				currentChoice--;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				clampValues();
 			}
 
@@ -72,14 +72,14 @@ namespace Amy
 			{
 				currentChoice++;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				clampValues();
 			}
 
 			if (Input.GetKeyDown(KeyCode.E) || Input.GetButtonDown("Action"))
 			{
 				confirmSelection();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_confirmSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_confirmSound);
 			}
 
 		}

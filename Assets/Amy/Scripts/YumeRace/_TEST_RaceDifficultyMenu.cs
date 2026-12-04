@@ -54,7 +54,7 @@ namespace Amy
 				selection--;
 				//selectSound.Play();
 				//sfx.PlayOneShot(moveSound);
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				clampValues();
 				updateSelection();
 
@@ -65,7 +65,7 @@ namespace Amy
 				selection++;
 				//selectSound.Play();
 				//sfx.PlayOneShot(moveSound);
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				clampValues();
 				updateSelection();
 

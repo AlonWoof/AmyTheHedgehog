@@ -105,7 +105,7 @@ namespace Amy
 
 				youngAmyMessage.messages.Add("Wow, how adorable! So that's how you looked\n when you were Cream's age!");
                 youngAmyMessage.messages.Add("Anyways... to the person behind the screen...");
-                youngAmyMessage.messages.Add("A certain blue-haired girl told me to tell you\nnot to be surprised if the game breaks.");
+                youngAmyMessage.messages.Add("A certain purple-haired girl told me to tell you\nnot to be surprised if the game breaks.");
                 youngAmyMessage.messages.Add("And uh, I must say I agree. It's embarassing, \nbut my dreams aren't fully stable, you know...");
 				youngAmyMessage.messages.Add("Anyways, mata ne... until we meet again~");
 

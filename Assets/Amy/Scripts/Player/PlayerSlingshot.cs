@@ -245,7 +245,7 @@ namespace Amy
 
 		void dryFire()
         {
-			GameObject bullet = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_slingshotDryFire);
+			GameObject bullet = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_slingshotDryFire);
 			bullet.transform.position = weapon_node.transform.position + weapon_node.transform.up * 0.1f;
 			
 			timeOut = maxTimeOut;
@@ -265,7 +265,7 @@ namespace Amy
 			mPlayer.getStatus().currentMagic -= fireCost;
 			mPlayer.getStatus().clampValues();
 
-			GameObject bullet = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.basicSlingshotProjectile);
+			GameObject bullet = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.basicSlingshotProjectile);
 
 			Collider c = bullet.GetComponentInChildren<Collider>();
 			Collider mCol = GetComponent<Collider>();

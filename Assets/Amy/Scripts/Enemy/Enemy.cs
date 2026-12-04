@@ -14,7 +14,7 @@ namespace Amy
 	public class Enemy : MonoBehaviour
 	{
 
-		public float currentHealth = 10.0f;
+		public float currentComfort = 10.0f;
 		public float maxHealth = 10.0f;
 		public float mutekiTimer = 0.0f;
 		public bool isDead = false;
@@ -54,7 +54,7 @@ namespace Amy
 
 			onTakeDamageEvent.Invoke();
 
-			currentHealth -= dmg.damageAmount;
+			currentComfort -= dmg.damageAmount;
 			updateHealth();
 
 			mutekiTimer = 0.5f;
@@ -66,9 +66,9 @@ namespace Amy
 
 		void updateHealth()
 		{
-			currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+			currentComfort = Mathf.Clamp(currentComfort, 0, maxHealth);
 
-			if (currentHealth == 0)
+			if (currentComfort == 0)
 			{
 				isDead = true;
 				onDieEvent.Invoke();

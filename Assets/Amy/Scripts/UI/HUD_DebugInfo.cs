@@ -1,8 +1,9 @@
+using MEC;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SocialPlatforms.Impl;
 using UnityEngine.UI;
-using MEC;
 
 //////////////////////////////////////
 //         2024 AlonWoof            //
@@ -148,16 +149,14 @@ namespace Amy
 			else
 				dbgstr += "\n\n\n";
 
-			dbgstr += "Health: " + pstats.currentHealth + " / " + pstats.maxHealth + "\n";
-			dbgstr += "Magic: " + pstats.currentMagic + " / " + pstats.maxMagic + "\n";
-			//dbgstr += "Mood: " + pstats.currentMood + " / " + pstats.maxMood + "\n\n";
+			dbgstr += "Comfort: " + pstats.currentComfort + " / " + PlayerStatus.MAX_COMFORT + "\n";
+            dbgstr += "Despair: " + (PlayerStatus.MAX_COMFORT - pstats.getMaxComfort()) + "\n";
+            dbgstr += "Magic: " + pstats.currentMagic + " / " + pstats.maxMagic + "\n";
+			dbgstr += "seenByCount: " + pstats.seenByCount + "\n";
 
-			dbgstr += "Status Effects: ";
+            dbgstr += "Status Effects: ";
 
-			if (pstats.checkStatusEffect(PlayerStatusFX.Relaxed))
-				dbgstr += "Relaxed ";
-
-			if (pstats.checkStatusEffect(PlayerStatusFX.Scared))
+            if (pstats.checkStatusEffect(PlayerStatusFX.Scared))
 				dbgstr += "Scared ";
 
 			if (pstats.checkStatusEffect(PlayerStatusFX.Dirty))
@@ -166,10 +165,19 @@ namespace Amy
 			if (pstats.checkStatusEffect(PlayerStatusFX.Horny))
 				dbgstr += "Horny ";
 
-			if (pstats.checkStatusEffect(PlayerStatusFX.Sick))
-				dbgstr += "Sick ";
+            if (pstats.checkStatusEffect(PlayerStatusFX.Embarrassed))
+                dbgstr += "Embarrassed ";
 
-			if (pstats.checkStatusEffect(PlayerStatusFX.RecentOrgasm))
+            if (pstats.checkStatusEffect(PlayerStatusFX.BlueDay))
+                dbgstr += "BlueDay ";
+
+            if (pstats.checkStatusEffect(PlayerStatusFX.Relaxed))
+                dbgstr += "Relaxed ";
+
+            if (pstats.checkStatusEffect(PlayerStatusFX.GoodFood))
+                dbgstr += "GoodFood ";
+
+            if (pstats.checkStatusEffect(PlayerStatusFX.RecentOrgasm))
 				dbgstr += "RecentOrgasm ";
 
 			dbgstr += "\n\nVibes: ";
@@ -192,14 +200,9 @@ namespace Amy
 			if (pstats.checkVibe(VibeType.Dirty))
 				dbgstr += "Dirty ";
 
-			dbgstr += "\nScared Time Left: " + pstats.scaredTimeLeft;
-			dbgstr += "\nSick Time Left: " + pstats.sickTimeLeft;
-			dbgstr += "\nRecent Orgasm Time Left: " + pstats.recentOrgasmTimeLeft;
-			dbgstr += "\nGood Food Time Left: " + pstats.goodFoodTimeLeft;
+
 			dbgstr += "\nDirtyness: " + pstats.dirtiness;
 
-			dbgstr += "\nTime Spent Resting: " + pstats.timeSpentResting;
-			//dbgstr += "\n Good Food Time Left: " + pstats.goodFoodTimeLeft;
 
 			return dbgstr;
 		}
@@ -242,7 +245,6 @@ namespace Amy
 			dbgstr += "canAirAttack: " + player.canAirAttack + "\n";
 			dbgstr += "waterDepth: " + player.getWaterDepth() + "\n";
 
-			dbgstr += "\n NPCs that can see me: " + player.areaDetector.visibleNPCCount;
 
 			return dbgstr;
 		}

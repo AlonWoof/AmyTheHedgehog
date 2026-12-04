@@ -286,7 +286,7 @@ namespace Amy
 
 		void checkIfDead()
         {
-			mPlayer.getStatus().currentHealth = 9999.0f;
+			mPlayer.getStatus().currentComfort = 9999.0f;
 
 
 			if (mPlayer.currentMode == PlayerModes.KILLED)
@@ -296,7 +296,7 @@ namespace Amy
 				if (currentRaceNode < 0)
 					currentRaceNode = 0;
 
-				mPlayer.getStatus().currentHealth = mPlayer.getStatus().maxHealth;
+				mPlayer.getStatus().currentComfort = mPlayer.getStatus().getMaxComfort();
 				mPlayer.changeCurrentMode(PlayerModes.NORMAL);
 
 				mPlayer.transform.position = getCurrentNode().transform.position;

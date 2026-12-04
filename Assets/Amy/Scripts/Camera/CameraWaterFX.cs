@@ -35,7 +35,7 @@ namespace Amy
     	{
     	    if(isInWater)
             {
-                GameManager.Instance.systemData.AUDIO_GameSFXMixer.SetFloat("LowPass", 1000.0f);
+                SystemData.Instance.AUDIO_GameSFXMixer.SetFloat("LowPass", 1000.0f);
                 waterDistort.enabled = true;
 
                 if(!underwaterFX.activeInHierarchy)
@@ -45,7 +45,7 @@ namespace Amy
             }
             else
             {
-                GameManager.Instance.systemData.AUDIO_GameSFXMixer.SetFloat("LowPass", 22000.00f);
+                SystemData.Instance.AUDIO_GameSFXMixer.SetFloat("LowPass", 22000.00f);
                 waterDistort.enabled = false;
 
                 if (underwaterFX.activeInHierarchy)

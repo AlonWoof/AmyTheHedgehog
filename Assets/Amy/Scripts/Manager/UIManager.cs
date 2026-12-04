@@ -32,7 +32,7 @@ namespace Amy
         // Start is called before the first frame update
         void Start()
     	{
-            GameObject inst = GameObject.Instantiate(GameManager.Instance.systemData.RES_userInterface);
+            GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_userInterface);
 
 
             mFader = inst.GetComponentInChildren<Fader>();

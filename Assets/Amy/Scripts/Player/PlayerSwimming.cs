@@ -68,7 +68,7 @@ namespace Amy
 
             if (Mathf.Abs(mRigidBody.velocity.y) > 0.2f)
             {
-                GameObject splish = GameObject.Instantiate(GameManager.Instance.systemData.RES_ActorWaterSplashFX);
+                GameObject splish = GameObject.Instantiate(SystemData.Instance.RES_ActorWaterSplashFX);
                 Vector3 fxpos = transform.position;
                 fxpos.y = mPlayer.getWaterYPos();
                 splish.transform.position = fxpos;
@@ -97,7 +97,7 @@ namespace Amy
 
         void SpawnCreamUkiwa()
         {
-            ukiwaModel = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.prop_creamUkiwa);
+            ukiwaModel = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.prop_creamUkiwa);
             ukiwaModel.transform.position = transform.position;
             ukiwaModel.transform.rotation = transform.rotation;
             ukiwaModel.transform.SetParent(transform);
@@ -257,7 +257,7 @@ namespace Amy
                 }
 
 
-                GameObject splish = GameObject.Instantiate(GameManager.Instance.systemData.RES_ActorWaterEmergeFX);
+                GameObject splish = GameObject.Instantiate(SystemData.Instance.RES_ActorWaterEmergeFX);
                 splish.transform.position = mPlayer.transform.position + (mPlayer.getWaterDepth() * Vector3.up);
 
                 //Debug.Log("y velo: " + mRigidBody.velocity.y);

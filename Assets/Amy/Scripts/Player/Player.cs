@@ -61,7 +61,9 @@ namespace Amy
 		DEBUG_MOVE
     }
 
-	public class Player : MonoBehaviour
+
+
+    public class Player : MonoBehaviour
 	{
 		//Consts
 		const float hammerJumpStaimaCost = 0.05f;
@@ -146,7 +148,10 @@ namespace Amy
 		public PlayerModes currentMode;
 		public PlayerModes lastMode;
 
-		public PlayerBasicMove modeBasic;
+        // Zero per-frame GC allocation, auto-populated from the enum at startup
+        private static readonly string[] modeNames = System.Enum.GetNames(typeof(PlayerModes));
+
+        public PlayerBasicMove modeBasic;
 		public PlayerSpringBounce modeSpring;
 		public PlayerSwimming modeSwimming;
 		public PlayerFly modeFly;
@@ -173,24 +178,24 @@ namespace Amy
 		public static Player Spawn(Vector3 pos, Vector3 dir, PlayableCharacter chara = PlayableCharacter.Amy, bool isAI = false)
         {
 
-			PlayerParameters cpar = GameManager.getSystemData().AmyParams;
+			PlayerParameters cpar = SystemData.Instance.AmyParams;
 
 			switch (chara)
 			{
 				case PlayableCharacter.Amy:
-					cpar = GameManager.getSystemData().AmyParams;
+					cpar = SystemData.Instance.AmyParams;
 					break;
 
 				case PlayableCharacter.Cream:
-					cpar = GameManager.getSystemData().CreamParams;
+					cpar = SystemData.Instance.CreamParams;
 					break;
 
 				case PlayableCharacter.YoungAmy:
-					cpar = GameManager.getSystemData().YoungAmyParams;
+					cpar = SystemData.Instance.YoungAmyParams;
 					break;
 
 				case PlayableCharacter.Yume:
-					cpar = GameManager.getSystemData().YumeParams;
+					cpar = SystemData.Instance.YumeParams;
 					break;
 			}
 
@@ -203,8 +208,8 @@ namespace Amy
 			GameManager.Instance.findSceneInfo();
 
 			//TEMP CODE TO COPY DATA
-			//GameManager.getSystemData().YoungAmyParams.hitBoxes = (HitboxData[])GameManager.getSystemData().AmyParams.hitBoxes.Clone();
-			//GameManager.getSystemData().YumeParams = GameManager.getSystemData().AmyParams;
+			//SystemData.Instance.YoungAmyParams.hitBoxes = (HitboxData[])SystemData.Instance.AmyParams.hitBoxes.Clone();
+			//SystemData.Instance.YumeParams = SystemData.Instance.AmyParams;
 
 
 			float amy_height = cpar.height;
@@ -291,7 +296,7 @@ namespace Amy
 			//inst.AddComponent<ActorOpacity>();
 
 
-			newPlayer.fx_waterWadingFX = GameObject.Instantiate(GameManager.Instance.systemData.RES_WaterWadingFX);
+			newPlayer.fx_waterWadingFX = GameObject.Instantiate(SystemData.Instance.RES_WaterWadingFX);
 			newPlayer.swimOffset = cpar.swimOffset;
 
 			newPlayer.direction = dir;
@@ -309,7 +314,7 @@ namespace Amy
 			//So Creamy can aim her ground pounds
 			if(chara == PlayableCharacter.Cream)
             {
-				GameObject buttTarget = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_creamButtSlamReticule);
+				GameObject buttTarget = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_creamButtSlamReticule);
 				newPlayer.fx_buttSlamReticule = buttTarget.GetComponent<ButtSlamReticule>();
 				newPlayer.fx_buttSlamReticule.mPlayer = newPlayer;
 
@@ -336,7 +341,7 @@ namespace Amy
 			}
 
 			//Weapon trail fx
-			GameObject wfx = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_pikoHammerTrail);
+			GameObject wfx = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_pikoHammerTrail);
 			newPlayer.fx_hammerTrail = wfx.GetComponent<WeaponTrailFX>();
 			newPlayer.fx_hammerTrail.weaponNode = newPlayer.getBoneByName("HurtBox_Hammer");
 
@@ -657,9 +662,9 @@ namespace Amy
 			GameObject inst = null;
 			
 			if(mChara == PlayableCharacter.Amy || mChara == PlayableCharacter.YoungAmy)
-				inst = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_amyMagicCircle);
+				inst = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_amyMagicCircle);
 			else
-				inst = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_creamMagicCircle);
+				inst = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_creamMagicCircle);
 
 			inst.transform.position = transform.position;
 			inst.transform.rotation = transform.rotation;
@@ -695,9 +700,9 @@ namespace Amy
 			GameObject fx = null;
 
 			if(mChara == PlayableCharacter.Cream)
-			fx = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_creamWarpIn);
+			fx = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_creamWarpIn);
 				else
-			fx = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_amyWarpIn);
+			fx = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_amyWarpIn);
 			
 			
 			fx.transform.position = transform.position;
@@ -822,7 +827,7 @@ namespace Amy
 			mAnimator.SetFloat("run_anim_speed", runAnimSpeed);
 
 
-			mAnimator.SetFloat("mood", getStatus().getCondition());
+			mAnimator.SetFloat("mood", getStatus().getMaxComfort()/100.0f);
 
 			updateWaterFX();
 			updateButtSlamReticule();
@@ -848,10 +853,10 @@ namespace Amy
 		{
 			PlayerStatus pstats = getStatus();
 
-			pstats.currentHealth = Mathf.Clamp(pstats.currentHealth, 0, pstats.maxHealth);
+			pstats.currentComfort = Mathf.Clamp(pstats.currentComfort, 0, pstats.getMaxComfort());
 			//pstats.currentMood = Mathf.Clamp(pstats.currentMood, 0, pstats.maxMood);
 
-			if (pstats.currentHealth == 0)
+			if (pstats.currentComfort == 0)
 			{
 				if(currentMode == PlayerModes.NORMAL)
                 {
@@ -880,7 +885,7 @@ namespace Amy
 				return false;
 
 			if (dmg.damageType == DamageType.Neutral)
-				spawnFX(GameManager.Instance.systemData.RES_GenericHitFX);		
+				spawnFX(SystemData.Instance.RES_GenericHitFX);		
 
 			PlayerStatus pstats = getStatus();
 
@@ -940,13 +945,13 @@ namespace Amy
 				}
 
 
-				pstats.currentHealth -= (dmg.damageAmount * multiplier);
+				pstats.currentComfort -= (dmg.damageAmount * multiplier);
 				pstats.clampValues();
 
 				if (rings > 0)
-					pstats.currentHealth = Mathf.Clamp(pstats.currentHealth, 1, pstats.maxHealth);
+					pstats.currentComfort = Mathf.Clamp(pstats.currentComfort, 1, pstats.getMaxComfort());
 
-				if (pstats.currentHealth > 0)
+				if (pstats.currentComfort > 0)
 				{
 					if(currentMode != PlayerModes.SLINGSHOT)
 						changeCurrentMode(PlayerModes.HURT);
@@ -1030,7 +1035,7 @@ namespace Amy
 
 				scatterer.transform.rotation = Quaternion.Euler(0, angle, 0);
 
-				GameObject inst = GameObject.Instantiate(GameManager.Instance.systemData.RES_RingTobitiri);
+				GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_RingTobitiri);
 
 				inst.transform.position = scatterer.transform.position + scatterer.transform.forward * 0.25f;
 
@@ -1039,7 +1044,7 @@ namespace Amy
 
             }
 
-			GameObject tobitiriSFX = GameObject.Instantiate(GameManager.Instance.systemData.RES_RingTobitiriFX);
+			GameObject tobitiriSFX = GameObject.Instantiate(SystemData.Instance.RES_RingTobitiriFX);
 			tobitiriSFX.transform.position = transform.position;
 
 		}
@@ -1073,11 +1078,11 @@ namespace Amy
             {
 				mAnimator.Play("Face_Floating");
 			}
-			else if (getStatus().checkStatusEffect(PlayerStatusFX.Scared) || currentMode == PlayerModes.KILLED)
+			else if (getStatus().checkStatusEffect(PlayerStatusFX.Scared) || currentMode == PlayerModes.KILLED )
 			{
 				mAnimator.Play("Face_Kowaii");
 			}
-			else if (getStatus().checkStatusEffect(PlayerStatusFX.Horny))
+			else if (getStatus().checkStatusEffect(PlayerStatusFX.Horny) || getStatus().checkStatusEffect(PlayerStatusFX.Embarrassed))
 			{
 				mAnimator.Play("Face_Horny");
 			}
@@ -1137,7 +1142,7 @@ namespace Amy
 
 				dSource.transform.position = transform.position + Vector3.up * 0.5f + transform.forward;
 
-				dmg.damageAmount = 5;
+				dmg.damageAmount = 20;
 				dmg.damageType = DamageType.Neutral;
 				dmg.source = dSource;
 
@@ -1188,8 +1193,6 @@ namespace Amy
             }
 
 			//conv.x = 0;
-
-
 		}
 
 
@@ -1302,10 +1305,6 @@ namespace Amy
 		public float calculateLungCapacity()
         {
 			PlayerStatus pStats = getStatus();
-			//float staminaHealthAvg = (pStats.maxHealth + pStats.maxMagic) * 0.5f;
-
-			//return staminaHealthAvg * 0.5f;
-
 			return pStats.lungCapacity;
 		}
 
@@ -1562,6 +1561,10 @@ namespace Amy
 
 			float jumpPower = mParam.jumpSpeed * slopeMult;
 
+			//Sad jumpies.
+			if (getStatus().isLowComfort)
+				jumpPower *= 0.85f;
+
 			if (mChara == PlayableCharacter.YoungAmy)
 				isBallMode = true;
 
@@ -1576,9 +1579,9 @@ namespace Amy
 				mVoice.playVoiceDelayed(Random.Range(0.05f, 0.1f), mVoice.jumping);
 
 			if (mChara != PlayableCharacter.YoungAmy)
-				spawnFX(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_basicJump, transform.position);
+				spawnFX(SystemData.Instance.RES_AmyPlayerFX.fx_basicJump, transform.position);
 			else
-				spawnFX(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_classicJump, transform.position);
+				spawnFX(SystemData.Instance.RES_AmyPlayerFX.fx_classicJump, transform.position);
 
 			jumpTimer = mParam.jump_hangTime;
 		}
@@ -1614,8 +1617,8 @@ namespace Amy
 
 			mAnimator.Play("Mouth_Jump");
 			mVoice.playVoiceDelayed(Random.Range(0.05f, 0.1f), mVoice.altJumping);
-			spawnFX(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_basicJump, transform.position);
-			spawnFX(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_pikoHammerJump, transform.position + transform.forward + Vector3.up * 0.2f);
+			spawnFX(SystemData.Instance.RES_AmyPlayerFX.fx_basicJump, transform.position);
+			spawnFX(SystemData.Instance.RES_AmyPlayerFX.fx_pikoHammerJump, transform.position + transform.forward + Vector3.up * 0.2f);
 			jumpTimer = mParam.jump_hangTime;
 		}
 
@@ -1791,8 +1794,8 @@ namespace Amy
 
 			mAnimator.Play("Mouth_Jump");
 			mVoice.playVoiceDelayed(Random.Range(0.05f, 0.1f), mVoice.airAttack, true);
-			//spawnFX(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_basicJump, transform.position);
-			//spawnFX(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_pikoHammerJump, transform.position + transform.forward + Vector3.up * 0.2f);
+			//spawnFX(SystemData.Instance.RES_AmyPlayerFX.fx_basicJump, transform.position);
+			//spawnFX(SystemData.Instance.RES_AmyPlayerFX.fx_pikoHammerJump, transform.position + transform.forward + Vector3.up * 0.2f);
 			//jumpTimer = mParam.jump_hangTime;
 			acceleration.y = 3.0f;
 			acceleration.z = 9.5f;
@@ -2179,7 +2182,11 @@ namespace Amy
 			float forward_accel = (targetDirection.magnitude * mParam.forwardAccel);
 			forward_accel += (slopeAmount * mParam.forwardAccel);
 
-			if(isOnGround)
+			//Sad running.
+			if (getStatus().isLowComfort)
+				forward_accel *= 0.85f;
+
+			if (isOnGround)
 				acceleration.z *= dirChange;
 
 			acceleration.z += forward_accel * Time.deltaTime;
@@ -2360,7 +2367,7 @@ namespace Amy
 			if (fxSpawnTimeout > 0.0f)
 				return;
 
-			GameObject inst = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.fx_creamEarFlap);
+			GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_creamEarFlap);
 			inst.transform.position = transform.position;
 			fxSpawnTimeout = 0.2f;
 
@@ -2451,43 +2458,7 @@ namespace Amy
 
 		public string dbg_getModeString()
         {
-
-			switch(currentMode)
-            {
-				case PlayerModes.NORMAL:
-					return "NORMAL";
-				case PlayerModes.SPRING:
-					return "SPRING";
-				case PlayerModes.RAIL:
-					return "RAIL";
-				case PlayerModes.SWIMMING:
-					return "SWIMMING";
-				case PlayerModes.FLY:
-					return "FLY";
-				case PlayerModes.BUTTSLAM:
-					return "BUTTSLAM";
-				case PlayerModes.LISTENING:
-					return "LISTENING";
-				case PlayerModes.SLINGSHOT:
-					return "SLINGSHOT";
-				case PlayerModes.LADDER:
-					return "LADDER";
-				case PlayerModes.CUTSCENE:
-					return "CUTSCENE";
-				case PlayerModes.RUBBING:
-					return "RUBBING";
-				case PlayerModes.HURT:
-					return "HURT";
-				case PlayerModes.KILLED:
-					return "KILLED";
-				case PlayerModes.FIRSTPERSON:
-					return "FIRSTPERSON";
-				case PlayerModes.DEBUG_MOVE:
-					return "DEBUG_MOVE";
-			}
-
-			return "SORRY NOTHING";
-		}
+			return modeNames[(int)currentMode];
+        }
 	}
-
 }

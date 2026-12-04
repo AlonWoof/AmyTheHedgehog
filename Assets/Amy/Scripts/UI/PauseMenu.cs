@@ -82,7 +82,7 @@ namespace Amy
 					{
 						pauseText.SetActive(true);
 						optionsScreen.selectionDisabled = true;
-						sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_pauseSound);
+						sfx.PlayOneShot(SystemData.Instance.AUDIO_pauseSound);
 						updateAvailibility();
 						currentChoice = 0;
 					}
@@ -187,7 +187,7 @@ namespace Amy
 			{
 				currentChoice--;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				clampValues();
 
 				//Skiparoo
@@ -203,7 +203,7 @@ namespace Amy
 			{
 				currentChoice++;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				clampValues();
 
 				//Skiparoo
@@ -276,7 +276,7 @@ namespace Amy
 					GameManager.Instance.loadTitleScreen();
 					break;
 			}
-			sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_confirmSound);
+			sfx.PlayOneShot(SystemData.Instance.AUDIO_confirmSound);
 		}
 
 		public IEnumerator<float> doScreenshot()

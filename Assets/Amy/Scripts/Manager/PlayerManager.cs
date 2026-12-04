@@ -24,14 +24,15 @@ namespace Amy
     public enum PlayerStatusFX
     {
         None = 0,
-        Relaxed = 1,
+        Tired = 1,
         Scared = 2,
         Dirty = 4,
         Horny = 8,
-        Sick = 16,
-        GoodFood = 32,
-        RecentOrgasm = 64,
-        Invisible = 128
+        Embarrassed = 16,
+        BlueDay = 32,
+        Relaxed = 64,
+        GoodFood = 128,
+        RecentOrgasm = 256
     }
 
     public enum PlayerNPCLocation
@@ -57,182 +58,6 @@ namespace Amy
         public int[] dayNumbers = new int[5];
     };
 
-    [System.Serializable]
-    public class PlayerStatus
-    {
-        public float currentHealth = 25.0f;
-        public float maxHealth = 25.0f;
-        //public float currentMood = 25.0f;
-        //public float maxMood = 25.0f;
-        public float maxMagic = 25.0f;
-        public float currentMagic = 25.0f;
-
-        public float speedBonus = 0.0f;
-
-        public float jumpTimeBonus = 0.0f;
-        public float jumpPowerBonus = 0.0f;
-
-        public float lungCapacity = 20.0f;
-        public float dirtiness = 0.0f;
-
-        public float baseMeleeDamage = 10.0f;
-        public float baseRangedDamage = 5.0f;
-
-        public int statusFX;
-        public int currentVibes;
-        public float scaredTimeLeft = 0.0f;
-        public float goodFoodTimeLeft = 0.0f;
-        public float recentOrgasmTimeLeft = 0.0f;
-        public float sickTimeLeft = 0.0f;
-
-        public float timeSpentResting = 0.0f;
-        public float sleepTimeLeft = 0.0f;
-
-        public PlayerNPCLocation npcLocation = PlayerNPCLocation.None;
-
-        public List<ItemData> items;
-
-        public PlayerStatus makeCopy()
-        {
-            PlayerStatus ns = new PlayerStatus();
-
-            ns.currentHealth = currentHealth;
-            ns.maxHealth = maxHealth;
-            //ns.currentMood = currentMood;
-            //ns.maxMood = maxMood;
-
-            ns.speedBonus = speedBonus;
-
-            ns.jumpTimeBonus = jumpTimeBonus;
-            ns.jumpPowerBonus = jumpPowerBonus;
-
-            ns.lungCapacity = lungCapacity;
-            ns.dirtiness = dirtiness;
-
-            ns.scaredTimeLeft = scaredTimeLeft;
-            ns.goodFoodTimeLeft = goodFoodTimeLeft;
-            ns.recentOrgasmTimeLeft = recentOrgasmTimeLeft;
-
-            ns.statusFX = statusFX;
-            ns.currentVibes = currentVibes;
-
-            ns.items = new List<ItemData>();
-
-            foreach(ItemData i in items)
-            {
-                ns.items.Add(ItemData.getItemData(i.getHash()));
-            }
-
-            return ns;
-        }
-
-        public void clampValues()
-        {
-            //if (currentMood != currentMood)
-            //    currentMood = 0;
-
-            if (currentHealth != currentHealth)
-                currentHealth = 0;
-
-            if (currentMagic != currentMagic)
-                currentMagic = 0;
-
-            currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
-            currentMagic = Mathf.Clamp(currentMagic, 0, maxMagic);
-            //currentMood = Mathf.Clamp(currentMood, 0, maxMood);
-            dirtiness = Mathf.Clamp01(dirtiness);
-        }
-
-        public bool addItem(string itemName)
-        {
-            return addItem(Animator.StringToHash(itemName.ToLower()));
-        }
-
-        public bool addItem(int itemHash)
-        {
-            ItemData i = ItemData.getItemData(itemHash);
-
-            if (i == null)
-                return false;
-
-            if(items.Count >= 10)
-            {
-                return false;
-            }
-
-            items.Add(i);
-            return true;
-        }
-
-        public bool checkStatusEffect(PlayerStatusFX fx)
-        {
-            return ((statusFX & (int)fx) == (int)fx);
-        }
-
-        public bool checkStatusEffect(int fx)
-        {
-            return ((statusFX & fx) == fx);
-        }
-
-        public void setStatusEffect(PlayerStatusFX fx)
-        {
-            statusFX |= (int)fx;
-        }
-
-        public void unSetStatusEffect(PlayerStatusFX fx)
-        {
-            statusFX &= ~(int)fx;
-        }
-
-        public void clearStatusEffects()
-        {
-            statusFX = 0;
-        }
-
-        public bool checkVibe(VibeType v)
-        {
-            return ((currentVibes & (int)v) == (int)v);
-        }
-
-        public bool checkVibe(int v)
-        {
-            return ((currentVibes & v) == v);
-        }
-
-        public void setVibe(VibeType v)
-        {
-            currentVibes |= (int)v;
-        }
-
-        public void unSetVibe(VibeType v)
-        {
-            currentVibes &= ~(int)v;
-        }
-
-        public float getCondition()
-        {
-            //float healthFac = currentHealth / maxHealth;
-            //float staminaFac = currentMagic / maxMagic;
-            
-            //Average of health and stamina.
-            //return (healthFac + staminaFac) * 0.5f;
-
-            return currentHealth / maxHealth;
-        }
-
-        public void determineNPCLocation()
-        {
-            if(sleepTimeLeft > 0.0f || checkStatusEffect(PlayerStatusFX.Sick))
-            {
-                npcLocation = PlayerNPCLocation.Bed;
-            }
-            else
-            {
-                int r = Random.Range((int)PlayerNPCLocation.WatchTV, (int)PlayerNPCLocation.MAX);
-                npcLocation = (PlayerNPCLocation)r;
-            }
-        }
-    }
 
     public class PlayerManager : Singleton<PlayerManager>
 	{
@@ -298,8 +123,8 @@ namespace Amy
 
         private void Awake()
         {
-            AmyStatus = GameManager.getSystemData().AmyParams.baseStats.makeCopy();
-            CreamStatus = GameManager.getSystemData().CreamParams.baseStats.makeCopy();
+            AmyStatus = SystemData.Instance.AmyParams.baseStats.makeCopy();
+            CreamStatus = SystemData.Instance.CreamParams.baseStats.makeCopy();
             todayEvents = new DayEvents();
             storyFlags = new List<StoryFlag>();
 
@@ -345,9 +170,18 @@ namespace Amy
         {
             days++;
             randomizeDayEvents();
-            //SystemColors.
-           // processSleeping(AmyStatus, )
-           //
+
+            daysTilMenstruation--;
+
+            AmyStatus.advanceDayStatus();
+            CreamStatus.advanceDayStatus();
+
+            if (daysTilMenstruation == 0)
+            {
+                AmyStatus.setStatusEffect(PlayerStatusFX.BlueDay);
+                daysTilMenstruation = 13;
+            }
+
         }
 
         public void randomizeDayEvents()
@@ -361,20 +195,6 @@ namespace Amy
 
         }
 
-        public bool isBadDay()
-        {
-            //She's too young.
-            if (currentCharacter == PlayableCharacter.Cream)
-                return false;
-
-            //if (isPrologue())
-           //     return false;
-
-            if (daysTilMenstruation > 0)
-                return false;
-
-            return true;
-        }
 
         public bool getStoryFlag(string name)
         {
@@ -383,7 +203,7 @@ namespace Amy
 
         //Important flags...
         //SADX_NUDE - has SADX nude mod installed
-        //TAILS_CUNNY - has trans tails enabled in sadx nude mod
+        //TAILS_FUNNY - has trans tails enabled in sadx nude mod
 
         public bool getStoryFlag(int hash)
         {
@@ -453,11 +273,11 @@ namespace Amy
             if (mPlayerInstance)
                 updatePlayerStatus(mPlayerInstance);
 
-            if (currentCharacter != PlayableCharacter.Amy)
-                processSleeping(AmyStatus);
+           // if (currentCharacter != PlayableCharacter.Amy)
+           //     processSleeping(AmyStatus);
 
-            if (currentCharacter != PlayableCharacter.Cream)
-                processSleeping(CreamStatus);
+           // if (currentCharacter != PlayableCharacter.Cream)
+           //     processSleeping(CreamStatus);
 
 
             updatePlayTime();
@@ -577,8 +397,8 @@ namespace Amy
                 stealthIndex = 0.8f;
 
             //Invisibility, full stealth
-            if (getCurrentPlayerStatus().checkStatusEffect(PlayerStatusFX.Invisible))
-                stealthIndex = 1.0f;
+            //if (getCurrentPlayerStatus().checkStatusEffect(PlayerStatusFX.Invisible))
+            //    stealthIndex = 1.0f;
 
             float oneMinus = 1.0f - stealthIndex;
 
@@ -594,164 +414,47 @@ namespace Amy
             
         }
 
+        public void processStatusFX(Player pl)
+        {
+            PlayerStatus pStats = pl.getStatus();
 
+            // 1. Active threat drain (Scared is the only status that drains toward 0)
+            if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
+            {
+                pStats.currentComfort -= 1.5f * Time.deltaTime;
+            }
+
+            // 2. Cozy buff & sanctuary regeneration (clamped by getMaxComfort())
+            float healRate = 0.0f;
+            if (pStats.checkVibe(VibeType.Safe)) healRate += 0.5f;
+            if (pStats.checkStatusEffect(PlayerStatusFX.Relaxed)) healRate += 1.25f;
+            if (pStats.checkStatusEffect(PlayerStatusFX.RecentOrgasm)) healRate += 1.25f;
+            if (pStats.checkStatusEffect(PlayerStatusFX.GoodFood))
+            {
+                float foodBonus = pStats.checkStatusEffect(PlayerStatusFX.BlueDay) ? 4.0f : 2.0f;
+                healRate += foodBonus;
+                pStats.currentMagic += 0.75f * Time.deltaTime;
+            }
+
+            if (healRate > 0.0f)
+                pStats.currentComfort += healRate * Time.deltaTime;
+
+            pStats.clampValues();
+            pl.updateHealth();
+        }
+
+
+        
         public void updatePlayerStatus(Player pl)
         {
             PlayerStatus pStats = pl.getStatus();
 
             processStatusFX(pl);
             processVibes(pl);
-            processMood(pl);
-            processHealing(pl);
 
         }
-
-        public void processStatusFX(Player pl)
-        {
-            PlayerStatus pStats = pl.getStatus();
-            const float scaredHealthDrain = 0.25f;
-            const float sickStaminaDrain = 0.35f;
-            const float embarassedStaminaDrain = 0.1f;
-            const float dirtyAmyStaminaDrain = 0.1f;
-            const float goodFoodStaminaHeal = 0.2f;
-            const float orgasmHealthHeal = 0.2f;
-
-            if (currentCharacter == pl.mChara)
-                pStats.timeSpentResting = 0.0f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
-            {
-                if(pStats.currentHealth > 0.0f)
-                {
-                    pStats.currentHealth -= scaredHealthDrain * Time.deltaTime;
-                    pl.updateHealth();
-                }
-
-                if(pStats.scaredTimeLeft > 0.0f)
-                {
-                    pStats.scaredTimeLeft -= Time.deltaTime;
-                }
-                else
-                {
-                    pStats.unSetStatusEffect(PlayerStatusFX.Scared);
-                    pl.updateExpression();
-                }
-            }
-
-            if(pStats.checkStatusEffect(PlayerStatusFX.RecentOrgasm))
-            {
-                if (pStats.recentOrgasmTimeLeft > 0.0f)
-                {
-                    pStats.recentOrgasmTimeLeft -= Time.deltaTime;
-                    pStats.currentHealth += orgasmHealthHeal * Time.deltaTime;
-                    pl.updateHealth();
-                }
-                else
-                {
-                    pStats.unSetStatusEffect(PlayerStatusFX.RecentOrgasm);
-                }
-             
-            }
-
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.GoodFood))
-            {
-                if (pStats.goodFoodTimeLeft > 0.0f)
-                {
-                    pStats.goodFoodTimeLeft -= Time.deltaTime;
-
-                    pStats.currentMagic += goodFoodStaminaHeal * Time.deltaTime;
-                    pl.updateHealth();
-                }
-                else
-                {
-                    pStats.unSetStatusEffect(PlayerStatusFX.GoodFood);
-                }
-
-            }
-
-
-            if(pStats.checkStatusEffect(PlayerStatusFX.Sick))
-            {
-                //Shouldn't be out and about while sick, young lady....
-                if (pl.acceleration.magnitude > 2.0f && !pStats.checkVibe(VibeType.Safe))
-                {
-                    if (pStats.currentMagic > 0.02f)
-                    {
-                        pStats.currentMagic -= (sickStaminaDrain * Time.deltaTime);
-                    }
-                    else if (pStats.currentHealth > 0.0f)
-                    {
-                        pStats.currentHealth -= sickStaminaDrain * Time.deltaTime;
-                        pl.updateHealth();
-                    }
-                }
-            }
-
-            if(pStats.checkStatusEffect(PlayerStatusFX.Horny))
-            {
-                if (Time.frameCount % 360 == 0)
-                {
-                    if(Random.Range(0, 100) > 50)
-                        pl.cunnyDrip();
-                }
-
-                if(pl.areaDetector.visibleNPCCount > 0)
-                {
-                    //Hazukashii yo... they can all see my omanko dripping...
-                    pStats.currentHealth -= (embarassedStaminaDrain * pl.areaDetector.visibleNPCCount) * Time.deltaTime;
-                }
-
-                if(pl.modeRubbing.karadaMesh)
-                {
-                    if(pl.modeRubbing.karadaMesh.sharedMesh.blendShapeCount > 0)
-                        pl.modeRubbing.karadaMesh.SetBlendShapeWeight(0, 100);
-                }
-            }
-            else
-            {
-                if (pl.modeRubbing.karadaMesh)
-                {
-                    if (pl.modeRubbing.karadaMesh.sharedMesh.blendShapeCount > 0)
-                        pl.modeRubbing.karadaMesh.SetBlendShapeWeight(0, 0);
-                }
-            }
-
-            if(pStats.checkStatusEffect(PlayerStatusFX.Dirty))
-            {
-                if(Time.frameCount % 3600 == 0)
-                {
-                    //1/64 chance of getting sick every 30 seconds while dirty.
-                    if(Random.Range(0, 64) == 4)
-                    {
-                        pStats.setStatusEffect(PlayerStatusFX.Sick);
-                        pStats.sickTimeLeft = Random.Range(Helper.minutesToSeconds(18), Helper.minutesToSeconds(36));
-                    }
-                }
-
-                if (pStats.dirtiness < 0.1f)
-                {
-                    pStats.unSetStatusEffect(PlayerStatusFX.Dirty);
-                }
-
-                if(currentCharacter == PlayableCharacter.Amy)
-                {
-                    pStats.currentMagic -= (dirtyAmyStaminaDrain * Time.deltaTime);
-                }
-            }
-            else
-            {
-                if (pStats.dirtiness > 0.9f)
-                {
-                    pStats.setStatusEffect(PlayerStatusFX.Dirty);
-                }
-            }
-
-
-
-
-        }
-
+        
+        
         public void processVibes(Player pl)
         {
             PlayerStatus pStats = pl.getStatus();
@@ -760,94 +463,32 @@ namespace Amy
             {
                 if (pl.mChara == PlayableCharacter.Cream && !hasGlowBracelet)
                 {
-                    inflictScaredStatus(pl, 0.25f);
+                    inflictScaredStatus(pl);
                 }
             }
 
             if (pStats.checkVibe(VibeType.Scary) && !pStats.checkVibe(VibeType.Safe))
             {
-                if (pl.mChara == PlayableCharacter.Cream)
-                {
-                    inflictScaredStatus(pl, 0.25f);
-                }
+                inflictScaredStatus(pl);
             }
 
-            if(pStats.checkVibe(VibeType.Safe))
-            {
-                
-            }
 
             if(pStats.checkVibe(VibeType.Dirty))
             {
-                const float baseDirtPerSpeed = 0.002f;
+                const float baseDirtPerSpeed = 0.008f;
 
                 Vector3 spd = pl.acceleration;
                 spd.y = 0;
 
                 if (spd.magnitude > 0.1f)
                 {
-
                     pStats.dirtiness += Time.deltaTime * (baseDirtPerSpeed * spd.magnitude);
                 }
             }
         }
 
-
-        //Doing away with this other axis soon.  We don't need 3.
-        public void processMood(Player pl)
-        {
-            /*
-            PlayerStatus pStats = pl.getStatus();
-
-            float moodFac = pStats.currentMood / pStats.maxMood;
-            float healthFac = pStats.currentHealth / pStats.maxHealth;
-            float staminaFac = pStats.currentMagic / pStats.maxMagic;
-
-            float genkiAverage = (staminaFac + healthFac) * 0.5f;
-            
-
-            if (genkiAverage > 0.95f)
-                genkiAverage = 1.0f;
-
-            if (genkiAverage != genkiAverage)
-                genkiAverage = 0.0f;
-
-            genkiAverage = Mathf.Clamp01(genkiAverage);
-
-            float targetMood = genkiAverage * pStats.maxMood;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.Relaxed))
-                targetMood *= 1.2f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.GoodFood))
-                targetMood *= 1.2f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.RecentOrgasm))
-                targetMood *= 1.2f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.Tired))
-                targetMood *= 0.5f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.Sick))
-                targetMood *= 0.65f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
-                targetMood *= 0.5f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.Dirty))
-                targetMood *= 0.8f;
-
-            if (pStats.checkStatusEffect(PlayerStatusFX.Horny))
-                targetMood *= 0.9f;
-
-            if (pStats.checkVibe(VibeType.Safe))
-                targetMood = Mathf.Clamp(targetMood, pStats.maxMood * 0.25f, pStats.maxMood);
-
-            pStats.currentMood = Mathf.Lerp(pStats.currentMood, targetMood, Time.deltaTime * 1.2f);
-            pStats.clampValues();
-            */
-        }
-
+        /*
+ 
         public string getMoodLabel()
         {
             PlayerStatus pStats = getCurrentPlayerStatus();
@@ -873,7 +514,7 @@ namespace Amy
 
             return "???";
         }
-
+        
         public void processHealing(Player pl)
         {
             PlayerStatus pStats = pl.getStatus();
@@ -881,19 +522,19 @@ namespace Amy
             const float baseHealFac = 0.125f;
 
             //float moodFac = pStats.currentMood / pStats.maxMood;
-            float healthFac = pStats.currentHealth / pStats.maxHealth;
+            float healthFac = pStats.currentComfort / pStats.getMaxComfort();
 
             if (healthFac < 0.99999f)
             {
                 if (pStats.currentMagic > 0.01f)
                 {
-                   // pStats.currentHealth += (Time.deltaTime * baseHealFac) * moodFac;
+                   // pStats.currentComfort += (Time.deltaTime * baseHealFac) * moodFac;
                    //pStats.currentMagic -= (Time.deltaTime * baseHealFac);
                 }
             }
             else
             {
-                pStats.currentHealth = pStats.maxHealth;
+                pStats.currentComfort = pStats.getMaxComfort();
             }
 
             pl.updateHealth();
@@ -912,7 +553,7 @@ namespace Amy
 
             if(pStats.sleepTimeLeft < 0.0f)
             {
-                pStats.currentHealth = pStats.maxHealth;
+                pStats.currentComfort = pStats.getMaxComfort();
                 pStats.currentMagic = pStats.maxMagic;
                 pStats.clampValues();
             }
@@ -927,7 +568,7 @@ namespace Amy
                 }
             }
         }
-
+        */
 
         public Player getPlayer(bool search = true)
         {
@@ -1008,20 +649,6 @@ namespace Amy
             }
 
             Vector3 pos = playerCheckpoint.transform.position;
-
-            if (PlayerManager.Instance.isBadDay())
-            {
-                int rng = Random.Range(0, 100);
-
-                //UH OH
-                if (rng % 8 == 0)
-                {
-                    pos += new Vector3(Random.Range(-64, 64), Random.Range(-64, 64), Random.Range(-64, 64));
-                }
-
-            }
-
-
 
             mPlayerInstance = Player.Spawn(pos, playerCheckpoint.transform.forward, currentCharacter);
 
@@ -1177,7 +804,7 @@ namespace Amy
         {
             PlayerStatus pStats = pl.getStatus();
 
-            if(!pStats.checkStatusEffect(PlayerStatusFX.Invisible))
+            /*if(!pStats.checkStatusEffect(PlayerStatusFX.Invisible))
             {
                 pStats.setStatusEffect(PlayerStatusFX.Invisible);
 
@@ -1187,21 +814,21 @@ namespace Amy
                     camo = pl.gameObject.AddComponent<StealthCamo>();
 
                 camo.enabled = true;
-            }
+            }*/
         }
 
-        public void inflictScaredStatus(Player pl, float time = 5.0f)
+        public void inflictScaredStatus(Player pl)
         {
             PlayerStatus pStats = pl.getStatus();
             
-            if (!pStats.checkStatusEffect(PlayerStatusFX.Scared) && pStats.scaredTimeLeft < 0.01f)
+            if (!pStats.checkStatusEffect(PlayerStatusFX.Scared))
             {
                 pStats.setStatusEffect(PlayerStatusFX.Scared);
                 pl.mVoice.playVoice(pl.mVoice.scared, true);
                 pl.updateExpression();
             }
 
-            pStats.scaredTimeLeft = time;
+            //pStats.scaredTimeLeft = time;
         }
 
 
@@ -1231,7 +858,7 @@ namespace Amy
                 yield return Timing.WaitForSeconds(0.25f);
 
                 mPlayerInstance.transform.position = mPlayerInstance.lastSafeGroundPosition;
-                mPlayerInstance.getStatus().currentHealth = mPlayerInstance.getStatus().maxHealth;
+                mPlayerInstance.getStatus().currentComfort = mPlayerInstance.getStatus().getMaxComfort();
                 mPlayerInstance.changeCurrentMode(PlayerModes.NORMAL);
                 GameManager.Instance.enablePlayerInput();
                 GameManager.Instance.enableCameraInput();
@@ -1260,15 +887,15 @@ namespace Amy
 
             if(type == PlayerKilled.DeathType.Falling || type == PlayerKilled.DeathType.Drowned || isPrologue())
             {
-                getCurrentPlayerStatus().currentHealth -= getCurrentPlayerStatus().maxHealth * 0.25f;
+                getCurrentPlayerStatus().currentComfort -= (getCurrentPlayerStatus().getMaxComfort() * 0.25f);
 
                 //Falling and drowning are "soft deaths", they don't instakill you.
                 //If we still have health left, don't die, just respawn.
-                if (getCurrentPlayerStatus().currentHealth > 0.0f || isPrologue())
+                if (getCurrentPlayerStatus().currentComfort > 0.0f || isPrologue())
                 {
                     //An exception for the prologue because there's no bed to wake up to.
                     if (isPrologue())
-                        getCurrentPlayerStatus().currentHealth = getCurrentPlayerStatus().maxHealth * 0.5f;
+                        getCurrentPlayerStatus().currentComfort = getCurrentPlayerStatus().getMaxComfort() * 0.5f;
 
                     spawnPlayerAtCheckpoint();
                     yield return 0f;
@@ -1293,15 +920,21 @@ namespace Amy
             }
 
 
-            getCurrentPlayerStatus().currentHealth = getCurrentPlayerStatus().maxHealth * 0.1f;
-            getCurrentPlayerStatus().currentMagic = getCurrentPlayerStatus().maxMagic * 0.1f;
-            getCurrentPlayerStatus().sleepTimeLeft = Helper.minutesToSeconds(15.0f);
+            getCurrentPlayerStatus().currentComfort = getCurrentPlayerStatus().getMaxComfort();
+            getCurrentPlayerStatus().currentMagic = getCurrentPlayerStatus().maxMagic;
+            //getCurrentPlayerStatus().sleepTimeLeft = Helper.minutesToSeconds(15.0f);
 
             if (type == PlayerKilled.DeathType.Corrupted)
             {
                 getCurrentPlayerStatus().clearStatusEffects();
-                getCurrentPlayerStatus().setStatusEffect(PlayerStatusFX.Sick);
-                getCurrentPlayerStatus().sleepTimeLeft = Helper.minutesToSeconds(30.0f);
+
+                // Roll a random combination of your active status flags (bits 0..5 -> 1..63)
+                int randomMask = Random.Range(1, 64);
+                getCurrentPlayerStatus().statusFX = (PlayerStatusFX)randomMask;
+
+                // Optional: scramble Comfort to a random mid-range value too!
+                getCurrentPlayerStatus().currentComfort = Random.Range(35.0f, 95.0f);
+                getCurrentPlayerStatus().clampValues();
             }
 
             yield return 0f;
@@ -1315,7 +948,7 @@ namespace Amy
 
             if (ringBank > 0)
             {
-                GameObject inst = GameObject.Instantiate(GameManager.Instance.systemData.RES_ReduceMoneyScene);
+                GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_ReduceMoneyScene);
 
                 ReduceMoneyScene reduceMoney = inst.GetComponentInChildren<ReduceMoneyScene>();
 
@@ -1330,7 +963,7 @@ namespace Amy
                 Destroy(inst);
             }
 
-            processSleeping(getCurrentPlayerStatus());
+            //processSleeping(getCurrentPlayerStatus());
 
             // if (currentCharacter == PlayableCharacter.Amy)
             //    currentCharacter = PlayableCharacter.Cream;
@@ -1359,8 +992,8 @@ namespace Amy
 
             universeNumber = Random.Range(0, int.MaxValue);
 
-            AmyStatus = GameManager.getSystemData().AmyParams.baseStats.makeCopy();
-            CreamStatus = GameManager.getSystemData().CreamParams.baseStats.makeCopy();
+            AmyStatus = SystemData.Instance.AmyParams.baseStats.makeCopy();
+            CreamStatus = SystemData.Instance.CreamParams.baseStats.makeCopy();
 
             storyFlags = new List<StoryFlag>();
 
@@ -1406,10 +1039,10 @@ namespace Amy
             GameObject inst = null;
 
             if (currentCharacter == PlayableCharacter.Amy)
-                inst = GameObject.Instantiate(GameManager.Instance.systemData.Cutscene_AmyWakeup);
+                inst = GameObject.Instantiate(SystemData.Instance.Cutscene_AmyWakeup);
 
             if(currentCharacter == PlayableCharacter.Cream)
-                inst = GameObject.Instantiate(GameManager.Instance.systemData.Cutscene_CreamWakeup);
+                inst = GameObject.Instantiate(SystemData.Instance.Cutscene_CreamWakeup);
 
             if (inst == null)
                 Debug.Log("BUT WHY?!?!!?");

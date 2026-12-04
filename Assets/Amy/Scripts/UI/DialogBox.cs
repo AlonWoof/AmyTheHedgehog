@@ -69,7 +69,7 @@ namespace Amy
 			if(!mVoice)
             {
 				mVoice = gameObject.AddComponent<AudioSource>();
-				mVoice.outputAudioMixerGroup = GameManager.Instance.systemData.AUDIO_Group_Voice;
+				mVoice.outputAudioMixerGroup = SystemData.Instance.AUDIO_Group_Voice;
 				mVoice.spatialBlend = 0.0f;
 				mVoice.volume = 1.0f;
 

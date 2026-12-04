@@ -72,7 +72,7 @@ namespace Amy
             if (!mPlayer.isAiControlled)
                 PlayerManager.Instance.addRings(1);
 
-            //PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).currentHealth += 0.05f;
+            //PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).currentComfort += 0.05f;
 
             GameObject fxinst = GameObject.Instantiate(ringCollectFX);
             fxinst.transform.position = transform.position;

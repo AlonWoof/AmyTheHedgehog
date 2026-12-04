@@ -36,7 +36,7 @@ namespace Amy
             bgm.bypassEffects = true;
             bgm.dopplerLevel = 0.0f;
 
-            bgm.outputAudioMixerGroup = GameManager.Instance.systemData.AUDIO_MenuSFXMixer.FindMatchingGroups("BGM")[0];
+            bgm.outputAudioMixerGroup = SystemData.Instance.AUDIO_MenuSFXMixer.FindMatchingGroups("BGM")[0];
 
             combatBGM = gameObject.AddComponent<AudioSource>();
             combatBGM.volume = bgm_volume;
@@ -44,9 +44,9 @@ namespace Amy
             combatBGM.bypassEffects = true;
             combatBGM.dopplerLevel = 0.0f;
 
-            combatBGM.outputAudioMixerGroup = GameManager.Instance.systemData.AUDIO_MenuSFXMixer.FindMatchingGroups("BGM")[0];
+            combatBGM.outputAudioMixerGroup = SystemData.Instance.AUDIO_MenuSFXMixer.FindMatchingGroups("BGM")[0];
 
-            // combatBGM.clip = GameManager.Instance.systemData.combatBGM;
+            // combatBGM.clip = SystemData.Instance.combatBGM;
         }
 
         // Start is called before the first frame update

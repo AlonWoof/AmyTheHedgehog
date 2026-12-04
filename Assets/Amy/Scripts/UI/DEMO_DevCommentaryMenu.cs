@@ -40,7 +40,7 @@ namespace Amy
 
 				if (timeout < 0.25f && !appeared)
 				{
-					sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_menuAppear);
+					sfx.PlayOneShot(SystemData.Instance.AUDIO_menuAppear);
 					mAnimator.Play("Appear");
 					appeared = true;
 				}
@@ -69,7 +69,7 @@ namespace Amy
 				selection--;
 				//selectSound.Play();
 				//sfx.PlayOneShot(moveSound);
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				clampValues();
 				updateSelection();
 
@@ -80,7 +80,7 @@ namespace Amy
 				selection++;
 				//selectSound.Play();
 				//sfx.PlayOneShot(moveSound);
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 
 				clampValues();
 				updateSelection();
@@ -100,8 +100,8 @@ namespace Amy
 					PlayerManager.Instance.setStoryFlag("DEVCOMMENT", true);
                 }
 
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_confirmSound);
-				//sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_menuDisappear);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_confirmSound);
+				//sfx.PlayOneShot(SystemData.Instance.AUDIO_menuDisappear);
 
 				mAnimator.Play("Disappear");
 				GameManager.Instance.loadScene("Jungle", true);

@@ -132,7 +132,7 @@ namespace Amy
                     }
                 }
 
-                //box.sfxSource.PlayOneShot(GameManager.Instance.systemData.messageBoxSounds.AUDIO_TextBox_Open);
+                //box.sfxSource.PlayOneShot(SystemData.Instance.messageBoxSounds.AUDIO_TextBox_Open);
 
                 yield return Timing.WaitForSeconds(0.25f);
 

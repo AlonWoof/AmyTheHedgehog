@@ -59,14 +59,14 @@ namespace Amy
 			switch(PlayerManager.Instance.currentCharacter)
             {
 				case PlayableCharacter.Amy:
-					SuikaGreetings = GameManager.Instance.systemData.suikaMartData.AmyGreetingsBasic;
-					SuikaBuyItems = GameManager.Instance.systemData.suikaMartData.AmyBuyItems;
-					SuikaDailyTip = GameManager.Instance.systemData.suikaMartData.AmyDailyTips;
+					SuikaGreetings = SystemData.Instance.suikaMartData.AmyGreetingsBasic;
+					SuikaBuyItems = SystemData.Instance.suikaMartData.AmyBuyItems;
+					SuikaDailyTip = SystemData.Instance.suikaMartData.AmyDailyTips;
 					break;
 				case PlayableCharacter.Cream:
-					SuikaGreetings = GameManager.Instance.systemData.suikaMartData.CreamGreetingsBasic;
-					SuikaBuyItems = GameManager.Instance.systemData.suikaMartData.CreamBuyItems;
-					SuikaDailyTip = GameManager.Instance.systemData.suikaMartData.CreamDailyTips;
+					SuikaGreetings = SystemData.Instance.suikaMartData.CreamGreetingsBasic;
+					SuikaBuyItems = SystemData.Instance.suikaMartData.CreamBuyItems;
+					SuikaDailyTip = SystemData.Instance.suikaMartData.CreamDailyTips;
 					break;
 			}
 

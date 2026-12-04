@@ -54,7 +54,7 @@ namespace Amy
 
 		void SpawnClothModel()
         {
-			clothModel = GameObject.Instantiate(GameManager.Instance.systemData.RES_AmyPlayerFX.prop_amyCloth);
+			clothModel = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.prop_amyCloth);
 			clothModel.transform.position = transform.position;
 			clothModel.transform.rotation = transform.rotation;
 			clothModel.transform.SetParent(transform);

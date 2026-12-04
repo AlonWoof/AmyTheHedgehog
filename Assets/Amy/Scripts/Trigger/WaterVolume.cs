@@ -31,7 +31,7 @@ namespace Amy
             {
                 if (r.velocity.magnitude > 3.0f)
                 {
-                    GameObject inst = GameObject.Instantiate(GameManager.Instance.systemData.RES_ActorWaterSplashFX);
+                    GameObject inst = GameObject.Instantiate(SystemData.Instance.RES_ActorWaterSplashFX);
                     inst.transform.position = other.transform.position;
                     inst.transform.rotation = other.transform.rotation;
                 }

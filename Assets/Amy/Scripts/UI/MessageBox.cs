@@ -477,7 +477,7 @@ namespace Amy
             if (lastOne)
             {
                 doneIndicator.SetActive(true);
-                //sfxSource.PlayOneShot(GameManager.Instance.systemData.messageBoxSounds.AUDIO_TextBox_Stop);
+                //sfxSource.PlayOneShot(SystemData.Instance.messageBoxSounds.AUDIO_TextBox_Stop);
             }
             else
             {
@@ -505,7 +505,7 @@ namespace Amy
             nextArrow.SetActive(false);
 
             //if (!lastOne)
-                //sfxSource.PlayOneShot(GameManager.Instance.systemData.messageBoxSounds.AUDIO_TextBox_Next);
+                //sfxSource.PlayOneShot(SystemData.Instance.messageBoxSounds.AUDIO_TextBox_Next);
 
             fullMessage = "";
         }
@@ -542,7 +542,7 @@ namespace Amy
             if (data.isSilent)
                 sfxSource.volume = 0.0f;
 
-            //sfxSource.PlayOneShot(GameManager.Instance.systemData.messageBoxSounds.AUDIO_TextBox_Open);
+            //sfxSource.PlayOneShot(SystemData.Instance.messageBoxSounds.AUDIO_TextBox_Open);
             //desiredScale = Vector3.one;
             animator.Play("Appear");
             yield return Timing.WaitForSeconds(0.5f);
@@ -622,7 +622,7 @@ namespace Amy
                 nameTag.text = "";
                 myText.text = "";
                 //desiredScale = new Vector3(0.5f, 0.0f, 0.0f);
-                //sfxSource.PlayOneShot(GameManager.Instance.systemData.messageBoxSounds.AUDIO_TextBox_Close);
+                //sfxSource.PlayOneShot(SystemData.Instance.messageBoxSounds.AUDIO_TextBox_Close);
                 animator.Play("Disappear");
                 Timing.WaitForSeconds(0.25f);
 

@@ -25,7 +25,7 @@ namespace Amy
 				healthHealAmount *= 2.0f;
 				staminaHealAmount *= 2.0f;
 				pStats.setStatusEffect(PlayerStatusFX.GoodFood);
-				pStats.goodFoodTimeLeft = Helper.minutesToSeconds(5);
+				//pStats.goodFoodTimeLeft = Helper.minutesToSeconds(5);
 
 			}
 			else if(creamFave && mPlayer.mChara == PlayableCharacter.Cream)
@@ -33,11 +33,11 @@ namespace Amy
 				healthHealAmount *= 2.0f;
 				staminaHealAmount *= 2.0f;
 				pStats.setStatusEffect(PlayerStatusFX.GoodFood);
-				pStats.goodFoodTimeLeft = Helper.minutesToSeconds(5);
+				//pStats.goodFoodTimeLeft = Helper.minutesToSeconds(5);
 			}
 
-			pStats.currentHealth += healthHealAmount;
-			pStats.currentMagic += staminaHealAmount;
+			//pStats.currentComfort += healthHealAmount;
+			//pStats.currentMagic += staminaHealAmount;
 
 	    }
 	

@@ -240,7 +240,7 @@ namespace Amy
 			{
 				currentChoice--;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				updateHighlighted();
 				updateItemDescription();
 			}
@@ -249,7 +249,7 @@ namespace Amy
 			{
 				currentChoice++;
 				//selectSound.Play();
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_selectSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_selectSound);
 				updateHighlighted();
 				updateItemDescription();
 			}
@@ -304,11 +304,11 @@ namespace Amy
         {
 			if(!canPurchaseItem(item))
             {
-				sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_cancelSound);
+				sfx.PlayOneShot(SystemData.Instance.AUDIO_cancelSound);
 				return;
             }
 
-			sfx.PlayOneShot(GameManager.Instance.systemData.AUDIO_confirmSound);
+			sfx.PlayOneShot(SystemData.Instance.AUDIO_confirmSound);
 			PlayerManager.Instance.subtractTotalRings(item.itemPrice);
 			PlayerManager.Instance.getCurrentPlayerStatus().addItem(item.item.getHash());
 			updateHighlighted();
