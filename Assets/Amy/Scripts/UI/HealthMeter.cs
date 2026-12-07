@@ -29,7 +29,10 @@ namespace Amy
         void Start()
         {
             currentPlayable = PlayerManager.Instance.currentCharacter;
+            comfortBarMaterial = new Material(comfortBar.material); 
+            comfortBar.material = comfortBarMaterial;
             updateColor();
+
         }
 
         void updateColor()
@@ -49,8 +52,8 @@ namespace Amy
                     break;
             }
 
-            comfortBar.material.SetColor("_comfortColorLight", comfortColorLight);
-            comfortBar.material.SetColor("_comfortColorDark", comfortColorDark);
+            comfortBarMaterial.SetColor("_comfortColorLight", comfortColorLight);
+            comfortBarMaterial.SetColor("_comfortColorDark", comfortColorDark);
         }
 
         // Update is called once per frame

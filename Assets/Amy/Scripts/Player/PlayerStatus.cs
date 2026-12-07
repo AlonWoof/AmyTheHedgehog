@@ -60,6 +60,7 @@ namespace Amy
 
             ns.statusFX = statusFX;
             ns.currentVibes = currentVibes;
+            ns.seenByCount = 0;
 
             ns.items = new List<ItemData>();
 

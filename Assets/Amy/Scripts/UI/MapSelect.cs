@@ -78,6 +78,7 @@ namespace Amy
                 }
             }*/
 
+            PlayerManager.Instance.setStoryFlag("PROLOGUE_DONE",true);
             maxListSize = entryTexts.Count - 1;
             loadingScreen.SetActive(false);
 

@@ -27,6 +27,10 @@ namespace Amy
         public AudioClip[] airAttack;
 
         public AudioClip[] scared;
+        public AudioClip[] breath;
+
+        public AudioClip[] rubbing;
+        public AudioClip[] cumming;
 
         public AudioSource voiceSource;
 
@@ -55,7 +59,7 @@ namespace Amy
     	    
     	}
 
-        public void playVoice(AudioClip[] voices, bool canInterrupt = false)
+        public void playVoice(AudioClip[] voices, bool canInterrupt = false, float volMult = 1.0f, float pitchMult = 1.0f)
         {
             if (!canInterrupt && voiceSource.isPlaying)
                 return;
@@ -64,7 +68,8 @@ namespace Amy
                 return;
 
             voiceSource.clip = voices[Random.Range(0, voices.Length)];
-            voiceSource.pitch = Random.Range(pitchMin, pitchMax);
+            voiceSource.volume = volMult;
+            voiceSource.pitch = Random.Range(pitchMin * pitchMult, pitchMax * pitchMult);
             voiceSource.Play();
         }
 

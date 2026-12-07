@@ -38,6 +38,7 @@ namespace Amy
 
 		public float swimSpeed = 3.0f;
 
+
 		public PlayerStatus baseStats;
 	}
 
@@ -134,15 +135,20 @@ namespace Amy
 		public float stickTimeout = 0.0f;
 		public float jumpTimer = 0.0f;
 
+
+		//Animation
 		public Transform hipBoneTransform;
 		public Transform headBoneTransform;
 
 		public Transform rThighBoneTransform;
 		public Transform lThighBoneTransform;
-
 		public float leanAmount = 0.0f;
 
-		public float swimOffset;
+        int idleOverrideLayer = -1;
+        float idleOverrideWeight = 0.0f;
+        string currentIdleOverrideState = "";
+
+        public float swimOffset;
 
 		//Modes
 		public PlayerModes currentMode;
@@ -362,8 +368,9 @@ namespace Amy
 			getBaseComponents();
 			getPlayerBones();
 			mColMask = LayerMask.GetMask("Collision");
+            idleOverrideLayer = mAnimator.GetLayerIndex("IdleOverride");
 
-			areaDetector = gameObject.AddComponent<PlayerAreaDetector>();
+            areaDetector = gameObject.AddComponent<PlayerAreaDetector>();
 		}
 
 		// Start is called before the first frame update
@@ -548,19 +555,17 @@ namespace Amy
 
 		}
 
-		public void freeLookAt()
+        public void freeLookAt()
         {
-			if (!lookAtController)
-				return;
+            if (!lookAtController)
+                return;
 
-			lookAtController.desiredLookAt = transform.forward * 0.2f + transform.up * (mParam.height * 0.75f);
-			lookAtController.lookingAtTarget = false;
-			lookTimeLeft = 0.0f;
-			//lookAtController.eyeLook.overrideLook = false;
-			//lookAtController.eyeLook.look_x_left = 0.0f;
-		}
+            lookAtController.desiredLookAt = transform.position + (transform.forward * 1.5f) + (Vector3.up * (mParam.height * 0.75f));
+            lookAtController.lookingAtTarget = false;
+            lookTimeLeft = 0.0f;
+        }
 
-		public void doLeanAnimation()
+        public void doLeanAnimation()
         {
 			float angle = (20.0f * leanAmount) * Mathf.Clamp01(Mathf.Abs(acceleration.z) / 6.0f);
 
@@ -826,25 +831,29 @@ namespace Amy
 			mAnimator.SetFloat("z_accel", runAnimProgress);
 			mAnimator.SetFloat("run_anim_speed", runAnimSpeed);
 
+			
 
-			mAnimator.SetFloat("mood", getStatus().getMaxComfort()/100.0f);
+            mAnimator.SetFloat("mood", getStatus().getMaxComfort()/100.0f);
 
 			updateWaterFX();
 			updateButtSlamReticule();
+            updateIdleAnimation();
 
-			debugControls();
+            debugControls();
 		}
 
 
-
-		public void cunnyDrip()
+        public void cunnyDrip()
 		{
 			Timing.RunCoroutine(doCunnyDrip());
 		}
 
 		public IEnumerator<float> doCunnyDrip()
 		{
-			modeRubbing.cunnyDripFX.SetActive(true);
+			if(!modeRubbing.cunnyDripFX)
+                modeRubbing.createCunnyDripFX();
+
+            modeRubbing.cunnyDripFX.SetActive(true);
 			yield return Timing.WaitForSeconds(Random.Range(2.0f, 6.0f));
 			modeRubbing.cunnyDripFX.SetActive(false);
 		}
@@ -1063,7 +1072,52 @@ namespace Amy
 			//	tpc.centerBehindPlayerSmooth(Time.deltaTime);
 		}
 
-		public void updateExpression()
+        // Called inside Player.Update():
+        void updateIdleAnimation()
+        {
+            if (idleOverrideLayer < 0)
+                return;
+
+            PlayerStatus pStats = getStatus();
+            string targetState = "";
+
+            // Check active status conditions in priority order
+            if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
+            {
+                targetState = "Idle_Scared";
+            }
+            else if (pStats.checkStatusEffect(PlayerStatusFX.Embarrassed) && pStats.seenByCount > 0)
+            {
+                targetState = "Idle_Hazukashii";
+            }
+            else if (pStats.checkStatusEffect(PlayerStatusFX.Horny))
+            {
+                targetState = "Idle_Horny";
+            }
+            else if (pStats.checkStatusEffect(PlayerStatusFX.Tired))
+            {
+                targetState = "Idle_Tired";
+            }
+
+            // Only blend in the override when grounded, in NORMAL mode, standing still, and a condition is active
+            bool canShowOverride = (currentMode == PlayerModes.NORMAL && isOnGround && acceleration.magnitude < 0.15f && targetState != "");
+            float desiredWeight = canShowOverride ? 1.0f : 0.0f;
+
+            idleOverrideWeight = Mathf.MoveTowards(idleOverrideWeight, desiredWeight, Time.deltaTime * 1.5f);
+            mAnimator.SetLayerWeight(idleOverrideLayer, idleOverrideWeight);
+
+            if (canShowOverride && targetState != currentIdleOverrideState)
+            {
+                currentIdleOverrideState = targetState;
+                mAnimator.CrossFadeInFixedTime(targetState, 0.3f, idleOverrideLayer);
+            }
+            else if (!canShowOverride && idleOverrideWeight <= 0.01f)
+            {
+                currentIdleOverrideState = "";
+            }
+        }
+
+        public void updateExpression()
         {
 			if (currentMode == PlayerModes.RUBBING)
 			{

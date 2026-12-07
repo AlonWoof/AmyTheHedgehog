@@ -69,12 +69,18 @@ namespace Amy
         public PlayerStatus AmyStatus;
         public PlayerStatus CreamStatus;
 
+        //A cute effect
+        public PlayerHeartbeat heartBeat;
+
         //Unlockable/Story progression
         public bool hasHammer = false;
         public bool hasCloth = false;
         public bool hasSlingshot = false;
-        public bool hasGlowBracelet = false;
+        public bool hasLaceGarter = false;
         public bool hasUkiwa = false;
+        public bool hasChaoPlush = false;
+        public bool hasGlowBracelet = false;
+
         public List<StoryFlag> storyFlags;
         public System.DateTime lastSaveTime;
 
@@ -127,6 +133,7 @@ namespace Amy
             CreamStatus = SystemData.Instance.CreamParams.baseStats.makeCopy();
             todayEvents = new DayEvents();
             storyFlags = new List<StoryFlag>();
+            heartBeat = gameObject.AddComponent<PlayerHeartbeat>();
 
             randomizeDayEvents();
             PlayerManager.Instance.universeNumber = Random.Range(1, int.MaxValue);
@@ -439,6 +446,11 @@ namespace Amy
             if (healRate > 0.0f)
                 pStats.currentComfort += healRate * Time.deltaTime;
 
+            if(pStats.checkStatusEffect(PlayerStatusFX.Horny))
+            {
+                heartBeat.RequestHeartbeat(0.15f);
+            }
+
             pStats.clampValues();
             pl.updateHealth();
         }
@@ -473,7 +485,30 @@ namespace Amy
             }
 
 
-            if(pStats.checkVibe(VibeType.Dirty))
+            if (pStats.checkStatusEffect(PlayerStatusFX.Horny))
+            {
+                const float interval = 6.0f;
+                if (Mathf.FloorToInt((Time.time - Time.deltaTime) / interval) < Mathf.FloorToInt(Time.time / interval))
+                {
+                    if (Random.value > 0.5f)
+                        pl.cunnyDrip();
+                }
+
+                if (pl.modeRubbing.karadaMesh)
+                {
+                    if (pl.modeRubbing.karadaMesh.sharedMesh.blendShapeCount > 0)
+                        pl.modeRubbing.karadaMesh.SetBlendShapeWeight(0, 100);
+                }
+            }
+
+            //Take a bath stinky
+            if(pStats.dirtiness >= 1.0f && !pStats.checkStatusEffect(PlayerStatusFX.Dirty))
+            {
+                pStats.setStatusEffect(PlayerStatusFX.Dirty);
+            }
+
+
+            if (pStats.checkVibe(VibeType.Dirty))
             {
                 const float baseDirtPerSpeed = 0.008f;
 
@@ -817,14 +852,17 @@ namespace Amy
             }*/
         }
 
-        public void inflictScaredStatus(Player pl)
+        public void inflictScaredStatus(Player pl, bool bikuri = false)
         {
             PlayerStatus pStats = pl.getStatus();
             
             if (!pStats.checkStatusEffect(PlayerStatusFX.Scared))
             {
                 pStats.setStatusEffect(PlayerStatusFX.Scared);
-                pl.mVoice.playVoice(pl.mVoice.scared, true);
+
+                if(bikuri)
+                    pl.mVoice.playVoice(pl.mVoice.scared, true);
+
                 pl.updateExpression();
             }
 

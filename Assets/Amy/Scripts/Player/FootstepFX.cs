@@ -209,6 +209,7 @@ public class FootstepFX : MonoBehaviour
             heightOffset = transform.position.y - hitInfo.point.y;
 
             TerrainProperties prop = hitInfo.collider.GetComponent<TerrainProperties>();
+            currentTerrain = TerrainType.Default;
 
             if (prop == null)
                 return;
@@ -222,24 +223,21 @@ public class FootstepFX : MonoBehaviour
     {
 
         //Chance of adding dirt
-        if (Random.Range(0, 1) > 0.75f)
+        if (Random.Range(0.0f, 1.0f) > 0.75f)
             return;
 
-        /*
+        
         if (currentTerrain == TerrainType.Dirt)
             PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).dirtiness += (0.02f * dirtMultiplier);
 
         if (currentTerrain == TerrainType.Grass)
             PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).dirtiness += (0.01f * dirtMultiplier);
 
-        if (currentTerrain == TerrainType.Stone)
-            PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).dirtiness += (0.0001f * dirtMultiplier);
-
-        if (currentTerrain == TerrainType.Water)
-            PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).dirtiness -= 0.05f;
+       //if (currentTerrain == TerrainType.Water)
+       //     PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).dirtiness -= 0.05f;
 
         if (currentTerrain == TerrainType.Wood)
             PlayerManager.Instance.getCharacterStatus(mPlayer.mChara).dirtiness += (0.005f * dirtMultiplier);
-        */
+        
     }
 }

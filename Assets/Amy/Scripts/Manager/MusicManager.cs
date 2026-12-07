@@ -143,8 +143,9 @@ namespace Amy
         public void killBGM(bool emptyClips = false)
         {
             bgm.volume = 0.0f;
+            isFading = false;
 
-            if(musicRoutine.IsValid)
+            if (musicRoutine.IsValid)
             {
                 if(musicRoutine.IsRunning)
                 {
@@ -186,7 +187,7 @@ namespace Amy
 
                // Debug.Log("BGM VOLUME: " + bgm.volume);
 
-                timeLeft -= Time.deltaTime;
+                timeLeft -= Time.unscaledDeltaTime;
                 yield return 0f;
             }
 
@@ -215,7 +216,7 @@ namespace Amy
 
                 Debug.Log("BGM VOLUME: " + bgm.volume);
 
-                timeLeft -= Time.deltaTime;
+                timeLeft -= Time.unscaledDeltaTime;
                 yield return 0f;
             }
 

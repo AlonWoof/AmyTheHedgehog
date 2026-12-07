@@ -15,6 +15,7 @@ namespace Amy
 	{
 
 		float phaseTimeLeft = 10.0f;
+		float breathSoundTimeout = 3.0f;
 		public const float magicCost = 10.0f;
 
 		public GameObject cunnyDripFX;
@@ -41,18 +42,30 @@ namespace Amy
 		MasturbationPhase phase = MasturbationPhase.Main;
 
 
+		public void createCunnyDripFX()
+		{
+            cunnyDripFX = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_cunnyDrip);
+            cunnyDripFX.transform.SetParent(mPlayer.getBoneByName("hips"));
+            cunnyDripFX.transform.localPosition = Vector3.zero;
+            cunnyDripFX.transform.localRotation = Quaternion.identity;
+            cunnyDripFX.SetActive(false);
+        }
+
+		public void createCumFX()
+		{
+			GameObject cumFX = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_cum);
+            cumFX.transform.SetParent(mPlayer.getBoneByName("hips"));
+            cumFX.transform.localPosition = Vector3.zero;
+            cumFX.transform.localRotation = Quaternion.identity;
+            cumFX.SetActive(false);
+        }
+
 		private void OnEnable()
 		{
 			getBaseComponents();
 
 			if (!cunnyDripFX)
-			{
-				cunnyDripFX = GameObject.Instantiate(SystemData.Instance.RES_AmyPlayerFX.fx_cunnyDrip);
-				cunnyDripFX.transform.SetParent(mPlayer.getBoneByName("hips"));
-				cunnyDripFX.transform.localPosition = Vector3.zero;
-				cunnyDripFX.transform.localRotation = Quaternion.identity;
-				cunnyDripFX.SetActive(false);
-			}
+				createCunnyDripFX();
 
 			foreach (SkinnedMeshRenderer smr in GetComponentsInChildren<SkinnedMeshRenderer>())
 			{
@@ -89,8 +102,6 @@ namespace Amy
 
 			bool cancel = false;
 
-			
-
 			while (mAnimator.IsInTransition(0))
 			{
 				yield return Timing.WaitForSeconds(0.1f);
@@ -112,12 +123,11 @@ namespace Amy
 			PlayerManager.Instance.lastOrgasmCooldown = 60.0f * Random.Range(10, 15);
 
 			mAnimator.Play("Rubbing_Cum");
-			yield return Timing.WaitForSeconds(2.5f);
+			createCumFX();
+            yield return Timing.WaitForSeconds(2.5f);
 
 			if (!mPlayer.isAiControlled)
 				GameManager.Instance.controllerRumble(1.0f, 1.0f, 1.0f);
-
-			float effectTime = Helper.minutesToSeconds(5);
 
             //Really hit the spot <3
             mPlayer.getStatus().unSetStatusEffect(PlayerStatusFX.Horny);
@@ -139,8 +149,14 @@ namespace Amy
 			{
 				cunnyDripFX.SetActive(true);
 
-				if(!mPlayer.isAiControlled)
+
+                if(Random.Range(0,100) > 50)
+                    mPlayer.mVoice.playVoice(mPlayer.mVoice.rubbing, true, 0.25f, Random.Range(0.95f, 1.05f));
+
+                if (!mPlayer.isAiControlled)
 					GameManager.Instance.controllerRumble(0.5f, 0.05f, 0.06f);
+
+				mPlayer.acceleration *= Random.Range(0.77f, 0.95f);
 
 				aftershock--;
 				yield return Timing.WaitForSeconds(Random.Range(3.0f, 6.0f));
@@ -235,12 +251,21 @@ namespace Amy
 
 				case MasturbationPhase.Cum:
 					phaseTimeLeft = 100;
-					Timing.RunCoroutine(doOrgasm());
+                    mPlayer.mVoice.playVoice(mPlayer.mVoice.cumming, true, 1.0f, Random.Range(0.95f, 1.05f));
+
+                    Timing.RunCoroutine(doOrgasm());
 					break;
 			}
 
 			phase = np;
         }
+
+		void playBreathSound()
+		{
+            
+        }
+
+
 
 		// Update is called once per frame
 		void Update()
@@ -255,8 +280,10 @@ namespace Amy
 				case MasturbationPhase.Main:
 					healRate = 2.0f;
 					rumbleStrength = 0.25f;
+					breathSoundTimeout -= Time.deltaTime;
 
-					if (phaseTimeLeft < 5.0f)
+
+                    if (phaseTimeLeft < 5.0f)
                     {
 						mAnimator.SetFloat("animSpeed", 1.0f);
 					}
@@ -270,8 +297,9 @@ namespace Amy
 				case MasturbationPhase.Close:
 					healRate = 5.0f;
 					rumbleStrength = 0.5f;
+                    breathSoundTimeout -= Time.deltaTime * 1.2f;
 
-					if (phaseTimeLeft < 5.0f)
+                    if (phaseTimeLeft < 5.0f)
 					{
 						mAnimator.SetFloat("animSpeed", 1.5f);
 					}
@@ -290,6 +318,13 @@ namespace Amy
 
 
 			mPlayer.getStatus().currentComfort += healRate * (Time.deltaTime * animProgress);
+
+			if(breathSoundTimeout <= 0.0f)
+			{
+                mPlayer.mVoice.playVoice(mPlayer.mVoice.rubbing, false, Random.Range(0.25f, 0.65f), Random.Range(0.95f, 1.05f));
+
+                breathSoundTimeout = 3.0f;
+            }
 
 			if (Gamepad.current != null)
 				Gamepad.current.SetMotorSpeeds(animProgress * rumbleStrength, animProgress * rumbleStrength);

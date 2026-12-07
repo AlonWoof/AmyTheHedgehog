@@ -94,7 +94,7 @@ namespace Amy
 
             foreach (NPC v in FindObjectsOfType<NPC>())
             {
-                if (Vector3.Distance(transform.position, v.transform.position) < detectRadius)
+                if (Vector3.Distance(transform.position, v.transform.position) < 64.0f)
                 {
                     nearbyNPCs.Add(v);
                 }
@@ -213,11 +213,12 @@ namespace Amy
 			}
 		}
 
-		public void checkNPCVisibility(float range = 64.0f)
+		public void checkNPCVisibility()
         {
 			PlayerStatus pStats = mPlayer.getStatus();
 
 			int visibleNPCCount = 0;
+			float range = 64.0f;
 
             nearbyNPCs.RemoveAll(n => n == null);
 
@@ -225,7 +226,7 @@ namespace Amy
             {
 				Vector3 dir = Helper.getHorizontalDirectionTo(n.transform.position, transform.position);
 
-				if (Vector3.Dot(n.transform.forward, dir) > 0.8f)
+				if (Vector3.Dot(n.transform.forward, dir) > 0.5f)
 				{
 					float dst = Vector3.Distance(n.transform.position, transform.position);
 
@@ -235,6 +236,8 @@ namespace Amy
 						Vector3 end = transform.position + Vector3.up * 0.5f;
 
 						RaycastHit hitInfo = new RaycastHit();
+
+						Debug.DrawLine(start, end, Color.red);
 
 						if (Physics.Linecast(start, end, out hitInfo))
 						{

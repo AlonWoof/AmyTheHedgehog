@@ -18,6 +18,7 @@ namespace Amy
         public GameObject fx_pikoHammerTrail;
 
         public GameObject fx_cunnyDrip;
+        public GameObject fx_cum;
 
         public GameObject fx_amyMagicCircle;
         public GameObject fx_amyWarpIn;

@@ -58,6 +58,7 @@ namespace Amy
 		float voiceTimeout = 15.0f;
 
 		int lastVoice = 0;
+		bool isCorruptingPlayer = false;
 
 		CoroutineHandle currentModeRoutine;
 
@@ -338,9 +339,13 @@ namespace Amy
 
         private void OnTriggerEnter(Collider other)
         {
+			if (isCorruptingPlayer)
+				return;
+
             if(other.gameObject.GetComponent<Player>())
             {
 				Timing.RunCoroutine(doDeathSequence().CancelWith(gameObject), Segment.RealtimeUpdate);
+				isCorruptingPlayer = true;
             }
         }
 

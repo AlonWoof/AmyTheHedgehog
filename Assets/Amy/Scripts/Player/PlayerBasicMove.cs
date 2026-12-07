@@ -14,6 +14,7 @@ namespace Amy
 
 		public float idleCounter = 0.0f;
 		public float groundedTimer = 0.0f;
+		public float rubbingTimer = 0.0f;
 
 		public GameObject dbg_safePos;
 
@@ -100,7 +101,11 @@ namespace Amy
 			groundedTimer += Time.deltaTime;
 
 			if (mPlayer.acceleration.magnitude > 0.01f)
+			{
 				idleCounter = 0.0f;
+				rubbingTimer = 0.0f;
+
+            }
 
 			if (!mPlayer.isOnGround || mPlayer.isSliding)
 				idleCounter = 0.0f;
@@ -138,20 +143,14 @@ namespace Amy
 				}
 			}
 
-			float masturbateTime = 60.0f;
 
-			//if (mPlayer.getStatus().checkStatusEffect(PlayerStatusFX.Horny))
-			//	masturbateTime = 8.0f;
+			if(mPlayer.areaDetector.closestActivatible == null && Input.GetButton("Action"))
+			{
+                rubbingTimer += Time.deltaTime;
 
-			//if (mPlayer.getStatus().currentComfort < mPlayer.getStatus().getMaxComfort() * 0.75f)
-			//	masturbateTime = 8.0f;
-
-			if (idleCounter > masturbateTime)
-            {
-				if (mPlayer.modeRubbing.canMasturbate() && mPlayer.interactTimeout < 0.001f)
+				if (rubbingTimer > 3.0f)
 				{
-					UIManager.Instance.contextButton.setActionText("Rub It?");
-					if (Input.GetButtonDown("Action"))
+					if (mPlayer.modeRubbing.canMasturbate() && mPlayer.interactTimeout < 0.001f)
 					{
 						if (mPlayer.modeRubbing.shouldMasturbate())
 						{
@@ -161,7 +160,13 @@ namespace Amy
 					}
 				}
             }
+			else
+			{
+				rubbingTimer = 0.0f;
+            }
+
 		}
+
 
 
 	}

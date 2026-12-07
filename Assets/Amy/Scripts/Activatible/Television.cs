@@ -31,6 +31,7 @@ namespace Amy
 
 
 		Material playerMat;
+		const float SCREEN_BRIGHTNESS = 1.2f;
 
 		CoroutineHandle currentAction;
 
@@ -81,12 +82,12 @@ namespace Amy
 			if (!isOn)
 			{
 				sound.volume = 0.0f;
-				playerMat.SetColor("_EmissionColor", Color.black);
+				playerMat.SetFloat("_EmissivePower", 0.0f);
 			}
 			else
 			{
 				sound.volume = 0.25f;
-				playerMat.SetColor("_EmissionColor", Color.white);
+				playerMat.SetFloat("_EmissivePower", SCREEN_BRIGHTNESS);
 			}
 
 		}
@@ -188,36 +189,25 @@ namespace Amy
             {
 				sound.volume = fac * 0.25f;
 				fac += Time.deltaTime * 2.0f;
-				playerMat.SetColor("_EmissionColor", Color.white * fac);
+				playerMat.SetFloat("_EmissivePower", fac * SCREEN_BRIGHTNESS);
 				yield return 0f;
 			}
 
-			
-		}
+            playerMat.SetFloat("_EmissivePower", SCREEN_BRIGHTNESS);
+        }
 
 		IEnumerator<float> turnOffSequence()
         {
 			isOn = false;
-			float fac = 0.0f;
 
 			if (interfaceSound && offSound)
 				interfaceSound.PlayOneShot(offSound);
 
+			yield return 0f;
+
 			lookTarget.SetActive(false);
-			playerMat.SetColor("_EmissionColor", Color.white * 3.0f);
-
-
-			while (fac > 0.0f)
-            {
-				Color clr = Color.Lerp(Color.black, Color.white * 3.0f, fac);
-				fac -= (Time.deltaTime * 3.0f);
-
-				yield return 0f;
-            }
-
-
 			sound.volume = 0.0f;
-			playerMat.SetColor("_EmissionColor", Color.black );
+			playerMat.SetFloat("_EmissivePower", 0.0f );
 		}
 
 		void handleDebugInput()

@@ -188,34 +188,6 @@ Shader "AlonWoof/Amy/DespairBarShader"
             			return F1;
             		}
             
-            float3 mod2D289( float3 x ) { return x - floor( x * ( 1.0 / 289.0 ) ) * 289.0; }
-            float2 mod2D289( float2 x ) { return x - floor( x * ( 1.0 / 289.0 ) ) * 289.0; }
-            float3 permute( float3 x ) { return mod2D289( ( ( x * 34.0 ) + 1.0 ) * x ); }
-            float snoise( float2 v )
-            {
-            	const float4 C = float4( 0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439 );
-            	float2 i = floor( v + dot( v, C.yy ) );
-            	float2 x0 = v - i + dot( i, C.xx );
-            	float2 i1;
-            	i1 = ( x0.x > x0.y ) ? float2( 1.0, 0.0 ) : float2( 0.0, 1.0 );
-            	float4 x12 = x0.xyxy + C.xxzz;
-            	x12.xy -= i1;
-            	i = mod2D289( i );
-            	float3 p = permute( permute( i.y + float3( 0.0, i1.y, 1.0 ) ) + i.x + float3( 0.0, i1.x, 1.0 ) );
-            	float3 m = max( 0.5 - float3( dot( x0, x0 ), dot( x12.xy, x12.xy ), dot( x12.zw, x12.zw ) ), 0.0 );
-            	m = m * m;
-            	m = m * m;
-            	float3 x = 2.0 * frac( p * C.www ) - 1.0;
-            	float3 h = abs( x ) - 0.5;
-            	float3 ox = floor( x + 0.5 );
-            	float3 a0 = x - ox;
-            	m *= 1.79284291400159 - 0.85373472095314 * ( a0 * a0 + h * h );
-            	float3 g;
-            	g.x = a0.x * x0.x + h.x * x0.y;
-            	g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-            	return 130.0 * dot( m, g );
-            }
-            
 
             
             v2f vert(appdata_t v )
@@ -310,20 +282,13 @@ Shader "AlonWoof/Amy/DespairBarShader"
                 voroi101 /= rest101;
                 float4 appendResult97 = (float4(voroi99 , voroi100 , voroi101 , 1.0));
                 float div130=256.0/float(3);
-                float4 posterize130 = ( floor( ( saturate( ( ( appendResult97 * 3.0 ) - float4( float3(0.7,0.6,0.5) , 0.0 ) ) ) * 6.0 ) * div130 ) / div130 );
+                float4 posterize130 = ( floor( ( saturate( ( ( appendResult97 * 3.0 ) - float4( float3(0.35,0.45,0.65) , 0.0 ) ) ) * 6.0 ) * div130 ) / div130 );
                 float4 break126 = saturate( posterize130 );
                 float4 appendResult127 = (float4(break126.r , break126.g , break126.b , 1.0));
                 float4 despairColors137 = appendResult127;
-                float simplePerlin2D164 = snoise( baseTexCoord140.xy*16.0 );
-                simplePerlin2D164 = simplePerlin2D164*0.5 + 0.5;
-                float2 panner174 = ( 1.0 * _Time.y * float2( 0.05,0.05 ) + baseTexCoord140.xy);
-                float simplePerlin2D170 = snoise( panner174*12.0 );
-                simplePerlin2D170 = simplePerlin2D170*0.5 + 0.5;
-                float temp_output_175_0 = ( 1.0 - min( step( ( simplePerlin2D164 * 6.0 ) , 3.0 ) , step( ( simplePerlin2D170 * 8.0 ) , 3.0 ) ) );
-                float4 appendResult177 = (float4(temp_output_175_0 , temp_output_175_0 , temp_output_175_0 , 1.0));
                 
 
-                half4 color = ( despairColors137 * appendResult177 );
+                half4 color = despairColors137;
 
                 #ifdef UNITY_UI_CLIP_RECT
                 half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(IN.mask.xy)) * IN.mask.zw);
@@ -365,30 +330,17 @@ Node;AmplifyShaderEditor.SimpleAddOpNode;111;-1343.468,-2077.42;Inherit;False;2;
 Node;AmplifyShaderEditor.SimpleMultiplyOpNode;119;-1194.276,-2041.534;Inherit;False;2;2;0;FLOAT4;0,0,0,0;False;1;FLOAT4;1,1,0,0;False;1;FLOAT4;0
 Node;AmplifyShaderEditor.GetLocalVarNode;141;-1556.866,-1966.513;Inherit;False;140;baseTexCoord;1;0;OBJECT;;False;1;FLOAT4;0
 Node;AmplifyShaderEditor.SaturateNode;124;-492.6729,-1768.72;Inherit;False;1;0;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode;160;-521.3491,-2053.891;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
-Node;AmplifyShaderEditor.RangedFloatNode;161;-707.3491,-1813.891;Inherit;False;Constant;_Float3;Float 3;1;0;Create;True;0;0;0;False;0;False;3;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.DynamicAppendNode;97;-694.1661,-2093.139;Inherit;False;COLOR;4;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;0;False;3;FLOAT;1;False;1;COLOR;0
 Node;AmplifyShaderEditor.SimpleMultiplyOpNode;122;-557.0533,-1661.548;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
 Node;AmplifyShaderEditor.RangedFloatNode;123;-741.5085,-1475.185;Inherit;False;Constant;_Float2;Float 1;1;0;Create;True;0;0;0;False;0;False;6;0;0;0;0;1;FLOAT;0
 Node;AmplifyShaderEditor.SimpleSubtractOpNode;120;-407.3311,-1933.256;Inherit;False;2;0;COLOR;0,0,0,0;False;1;FLOAT3;0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode;150;-1019.165,-786.0278;Inherit;False;137;despairColors;1;0;OBJECT;;False;1;COLOR;0
-Node;AmplifyShaderEditor.GetLocalVarNode;166;-1339.829,-576.0341;Inherit;False;140;baseTexCoord;1;0;OBJECT;;False;1;FLOAT4;0
-Node;AmplifyShaderEditor.NoiseGeneratorNode;164;-1108.991,-580.9316;Inherit;False;Simplex2D;True;False;2;0;FLOAT2;0,0;False;1;FLOAT;16;False;1;FLOAT;0
-Node;AmplifyShaderEditor.StepOpNode;165;-896.1272,-448.7326;Inherit;False;2;0;FLOAT;0;False;1;FLOAT;3;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMinOpNode;173;-692.7505,-467.8586;Inherit;False;2;0;FLOAT;0;False;1;FLOAT;0;False;1;FLOAT;0
-Node;AmplifyShaderEditor.NoiseGeneratorNode;170;-1136.079,-417.8033;Inherit;False;Simplex2D;True;False;2;0;FLOAT2;0,0;False;1;FLOAT;12;False;1;FLOAT;0
-Node;AmplifyShaderEditor.GetLocalVarNode;169;-1518.917,-406.9059;Inherit;False;140;baseTexCoord;1;0;OBJECT;;False;1;FLOAT4;0
-Node;AmplifyShaderEditor.PannerNode;174;-1320.262,-358.3237;Inherit;False;3;0;FLOAT2;0,0;False;2;FLOAT2;0.05,0.05;False;1;FLOAT;1;False;1;FLOAT2;0
-Node;AmplifyShaderEditor.StepOpNode;172;-876.2153,-213.6043;Inherit;False;2;0;FLOAT;0;False;1;FLOAT;3;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode;171;-908.6495,-362.8859;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;8;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode;168;-885.1749,-563.6675;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;6;False;1;FLOAT;0
-Node;AmplifyShaderEditor.OneMinusNode;175;-565.262,-455.3237;Inherit;False;1;0;FLOAT;0;False;1;FLOAT;0
 Node;AmplifyShaderEditor.TemplateMultiPassMasterNode;1;-136.3253,-563.0409;Float;False;True;-1;2;ASEMaterialInspector;0;3;AlonWoof/Amy/DespairBarShader;5056123faa0c79b47ab6ad7e8bf059a4;True;Default;0;0;Default;2;False;True;3;1;False;;10;False;;0;1;False;;0;False;;False;False;False;False;False;False;False;False;False;False;False;False;True;2;False;;False;True;True;True;True;True;0;True;_ColorMask;False;False;False;False;False;False;False;True;True;0;True;_Stencil;255;True;_StencilReadMask;255;True;_StencilWriteMask;0;True;_StencilComp;0;True;_StencilOp;0;False;;0;False;;0;False;;0;False;;0;False;;0;False;;False;True;2;False;;True;0;True;unity_GUIZTestMode;False;True;5;Queue=Transparent=Queue=0;IgnoreProjector=True;RenderType=Transparent=RenderType;PreviewType=Plane;CanUseSpriteAtlas=True;False;False;0;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;True;2;False;0;;0;0;Standard;0;0;1;True;False;;False;0
-Node;AmplifyShaderEditor.SimpleMultiplyOpNode;176;-258.262,-533.3237;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;COLOR;0,0,0,0;False;1;COLOR;0
-Node;AmplifyShaderEditor.DynamicAppendNode;177;-428.262,-335.3237;Inherit;False;COLOR;4;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;0;False;3;FLOAT;1;False;1;COLOR;0
 Node;AmplifyShaderEditor.SimpleTimeNode;136;-1293.936,-1559.169;Inherit;False;1;0;FLOAT;1;False;1;FLOAT;0
 Node;AmplifyShaderEditor.PosterizeNode;130;-409.547,-1642.629;Inherit;False;3;2;1;COLOR;0,0,0,0;False;0;INT;3;False;1;COLOR;0
-Node;AmplifyShaderEditor.Vector3Node;162;-924.6852,-1639.343;Inherit;False;Constant;_Vector0;Vector 0;1;0;Create;True;0;0;0;False;0;False;0.7,0.6,0.5;0,0,0;0;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
+Node;AmplifyShaderEditor.Vector3Node;162;-924.6852,-1639.343;Inherit;False;Constant;_Vector0;Vector 0;1;0;Create;True;0;0;0;False;0;False;0.35,0.45,0.65;0,0,0;0;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
+Node;AmplifyShaderEditor.GetLocalVarNode;150;-368.165,-550.0278;Inherit;False;137;despairColors;1;0;OBJECT;;False;1;COLOR;0
+Node;AmplifyShaderEditor.RangedFloatNode;161;-578.3491,-1824.891;Inherit;False;Constant;_Float3;Float 3;1;0;Create;True;0;0;0;False;0;False;3;0;0;0;0;1;FLOAT;0
+Node;AmplifyShaderEditor.SimpleMultiplyOpNode;160;-379.3491,-2014.891;Inherit;False;2;2;0;COLOR;0,0,0,0;False;1;FLOAT;0;False;1;COLOR;0
+Node;AmplifyShaderEditor.DynamicAppendNode;97;-557.1661,-2036.139;Inherit;False;COLOR;4;0;FLOAT;0;False;1;FLOAT;0;False;2;FLOAT;0;False;3;FLOAT;1;False;1;COLOR;0
 WireConnection;99;0;119;0
 WireConnection;99;1;136;0
 WireConnection;99;2;98;0
@@ -410,31 +362,16 @@ WireConnection;109;0;141;0
 WireConnection;111;0;141;0
 WireConnection;119;0;111;0
 WireConnection;124;0;120;0
+WireConnection;122;0;124;0
+WireConnection;122;1;123;0
+WireConnection;120;0;160;0
+WireConnection;120;1;162;0
+WireConnection;1;0;150;0
+WireConnection;130;1;122;0
 WireConnection;160;0;97;0
 WireConnection;160;1;161;0
 WireConnection;97;0;99;0
 WireConnection;97;1;100;0
 WireConnection;97;2;101;0
-WireConnection;122;0;124;0
-WireConnection;122;1;123;0
-WireConnection;120;0;160;0
-WireConnection;120;1;162;0
-WireConnection;164;0;166;0
-WireConnection;165;0;168;0
-WireConnection;173;0;165;0
-WireConnection;173;1;172;0
-WireConnection;170;0;174;0
-WireConnection;174;0;169;0
-WireConnection;172;0;171;0
-WireConnection;171;0;170;0
-WireConnection;168;0;164;0
-WireConnection;175;0;173;0
-WireConnection;1;0;176;0
-WireConnection;176;0;150;0
-WireConnection;176;1;177;0
-WireConnection;177;0;175;0
-WireConnection;177;1;175;0
-WireConnection;177;2;175;0
-WireConnection;130;1;122;0
 ASEEND*/
-//CHKSM=CB44ED37CCA7C0C62555B223D36CCCDCCC320EAC
+//CHKSM=F2E9E247DBDB4D236C708576143C35FC9A2911C1
