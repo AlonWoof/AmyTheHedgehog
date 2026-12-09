@@ -29,16 +29,16 @@ namespace Amy
         {
 			disableAllProps();
 
-			if (PlayerManager.Instance.hasHammer)
+			if (PlayerManager.Instance.upgradeFlags.hasHammer)
 				hammer_PikoPiko.SetActive(true);
 
-			if (PlayerManager.Instance.hasSlingshot)
+			if (PlayerManager.Instance.upgradeFlags.hasSlingshot)
 				slingshot.SetActive(true);
 
-			if (PlayerManager.Instance.hasCloth)
+			if (PlayerManager.Instance.upgradeFlags.hasCloth)
 				magicCloth.SetActive(true);
 
-			if (PlayerManager.Instance.hasUkiwa)
+			if (PlayerManager.Instance.upgradeFlags.hasUkiwa)
 				ukiwa.SetActive(true);
 		}
 

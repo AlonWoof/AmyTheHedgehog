@@ -236,10 +236,18 @@ namespace Amy
 			desiredVelocity = Vector3.zero;
 
 
-			float h = InputFunctions.getLeftAnalogX();
-			float v = InputFunctions.getLeftAnalogY();
+			float h = Input.GetAxisRaw("Left Analog X");
+            float v = Input.GetAxisRaw("Left Analog Y");
 
-			if (Mathf.Abs(h) < 0.1f && Mathf.Abs(v) < 0.1f)
+			if (!GameManager.Instance.usingController)
+			{
+                
+                h = Input.GetAxisRaw("Horizontal");
+                v = Input.GetAxisRaw("Vertical");
+            }
+
+
+            if (Mathf.Abs(h) < 0.1f && Mathf.Abs(v) < 0.1f)
 				return;
 
 			stickAngle = Vector3.ClampMagnitude(new Vector3(h, 0f, v), 1.0f);

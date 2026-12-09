@@ -25,7 +25,7 @@ namespace Amy
 
 		protected override bool playerHasItem()
         {
-			return PlayerManager.Instance.hasHammer;
+			return PlayerManager.Instance.upgradeFlags.hasHammer;
         }
 
 
@@ -60,7 +60,7 @@ namespace Amy
 			pl.transform.position = transform.position + Vector3.up * 10000.0f;
 
 			GameObject cutsceneObject = GameObject.Instantiate(hammerGetScene);
-			PlayerManager.Instance.hasHammer = true;
+			PlayerManager.Instance.upgradeFlags.hasHammer = true;
 
 			cutsceneObject.transform.position = transform.position;
 			cutsceneObject.transform.rotation = transform.rotation;

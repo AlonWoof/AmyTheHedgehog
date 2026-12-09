@@ -35,7 +35,7 @@ namespace Amy
 				if (PlayerManager.Instance.currentCharacter != PlayableCharacter.Amy)
 					return;
 
-				if (!PlayerManager.Instance.hasCloth)
+				if (!PlayerManager.Instance.upgradeFlags.hasCloth)
 					return;
 
 

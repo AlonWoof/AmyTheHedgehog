@@ -20,7 +20,7 @@ namespace Amy
 
 		protected override bool playerHasItem()
 		{
-			return PlayerManager.Instance.hasCloth;
+			return PlayerManager.Instance.upgradeFlags.hasCloth;
 		}
 
 
@@ -29,7 +29,7 @@ namespace Amy
 			//Insert some fancy cutscene or something.
 			mAnimator.Play("Disappear");
 
-			PlayerManager.Instance.hasCloth = true;
+			PlayerManager.Instance.upgradeFlags.hasCloth = true;
 			GameManager.Instance.playSystemSound(SystemData.Instance.AUDIO_itemGetJingle, 0.5f);
 
 			Invoke("Die", 5.0f);

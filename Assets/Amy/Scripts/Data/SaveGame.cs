@@ -1,8 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using System.IO;
+using System.Reflection;
 using System.Runtime.Serialization.Formatters.Binary;
+using UnityEngine;
+using UnityStandardAssets.Water;
 
 //////////////////////////////////////
 //         2024 AlonWoof            //
@@ -159,14 +161,18 @@ namespace Amy
 			plman.daysTilMenstruation = reader.ReadInt32();
 			plman.universeNumber = reader.ReadInt32();
 
-			//Progress flags
-			plman.hasHammer = reader.ReadBoolean();
-			plman.hasCloth = reader.ReadBoolean();
-			plman.hasSlingshot = reader.ReadBoolean();
-			plman.hasGlowBracelet = reader.ReadBoolean();
-			plman.hasUkiwa = reader.ReadBoolean();
+            //Progress flags
+            if (plman.upgradeFlags == null)
+                plman.upgradeFlags = new UpgradeFlags();
 
-			readPlayerStatus(plman.AmyStatus, ref reader);
+            foreach (FieldInfo field in typeof(UpgradeFlags).GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (field.FieldType == typeof(bool))
+                    field.SetValue(plman.upgradeFlags, reader.ReadBoolean());
+            }
+
+
+            readPlayerStatus(plman.AmyStatus, ref reader);
 			readPlayerStatus(plman.CreamStatus, ref reader);
 
 			plman.AmySuikaAffection = reader.ReadInt32();
@@ -224,14 +230,17 @@ namespace Amy
 			writer.Write(plman.daysTilMenstruation);
 			writer.Write(plman.universeNumber);
 
-			//Progress flags
-			writer.Write(plman.hasHammer);
-			writer.Write(plman.hasCloth);
-			writer.Write(plman.hasSlingshot);
-			writer.Write(plman.hasGlowBracelet);
-			writer.Write(plman.hasUkiwa);
 
-			writePlayerStatus(plman.AmyStatus, ref writer);
+            UpgradeFlags flags = plman.upgradeFlags ?? new UpgradeFlags();
+            //Progress flags
+            foreach (FieldInfo field in typeof(UpgradeFlags).GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (field.FieldType == typeof(bool))
+                    writer.Write((bool)field.GetValue(flags));
+            }
+
+
+            writePlayerStatus(plman.AmyStatus, ref writer);
 			writePlayerStatus(plman.CreamStatus, ref writer);
 
 			writer.Write(plman.AmySuikaAffection);
@@ -307,7 +316,7 @@ namespace Amy
 
 			if (!File.Exists(dataPath))
 			{
-				PlayerManager.Instance.setStoryFlag("TAILS_CUNNY", true);
+				PlayerManager.Instance.setStoryFlag("TAILS_FUNNY", true);
 				return false;
 			}
 
@@ -326,13 +335,13 @@ namespace Amy
 			//Minor version
 			reader.ReadByte();
 
-			//inverted because cunny tails is default now
+			//inverted because trans tails is default now
 			bool transTails = !reader.ReadBoolean();
 
 			reader.Close();
 
-			PlayerManager.Instance.setStoryFlag("TAILS_CUNNY", transTails);
-			Debug.Log("TAILS_CUNNY: " + Animator.StringToHash("TAILS_CUNNY") + " VAL: " + transTails);
+			PlayerManager.Instance.setStoryFlag("TAILS_FUNNY", transTails);
+			Debug.Log("TAILS_FUNNY: " + Animator.StringToHash("TAILS_FUNNY") + " VAL: " + transTails);
 
 			return true;
 		}

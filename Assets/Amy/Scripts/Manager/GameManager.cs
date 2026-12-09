@@ -407,11 +407,13 @@ namespace Amy
                 pstats.currentComfort = pstats.getMaxComfort();
                 pstats.currentMagic = pstats.maxMagic;
 
-                PlayerManager.Instance.hasHammer = true;
-                PlayerManager.Instance.hasSlingshot = true;
-                PlayerManager.Instance.hasCloth = true;
-                PlayerManager.Instance.hasGlowBracelet = true;
-                PlayerManager.Instance.hasUkiwa = true;
+                PlayerManager.Instance.upgradeFlags.hasHammer = true;
+                PlayerManager.Instance.upgradeFlags.hasSlingshot = true;
+                PlayerManager.Instance.upgradeFlags.hasLaceGarter = true;
+                PlayerManager.Instance.upgradeFlags.hasCloth = true;
+                PlayerManager.Instance.upgradeFlags.hasGlowBracelet = true;
+                PlayerManager.Instance.upgradeFlags.hasUkiwa = true;
+                PlayerManager.Instance.upgradeFlags.hasChaoPlush = true;
 
                 PlayerManager.Instance.setStoryFlag("PROLOGUE_DONE", true);
                 PlayerManager.Instance.setStoryFlag("DEVCOMMENT", true);

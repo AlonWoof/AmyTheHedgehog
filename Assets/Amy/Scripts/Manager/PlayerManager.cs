@@ -59,6 +59,22 @@ namespace Amy
     };
 
 
+    [System.Serializable]
+    public class UpgradeFlags
+    {
+        //Unlockable/Story progression
+        public bool hasHammer = false;
+        public bool hasCloth = false;
+        public bool hasSlingshot = false;
+        public bool hasLaceGarter = false;
+        public bool hasUkiwa = false;
+        public bool hasChaoPlush = false;
+        public bool hasGlowBracelet = false;
+
+    }
+
+
+
     public class PlayerManager : Singleton<PlayerManager>
 	{
 
@@ -72,14 +88,7 @@ namespace Amy
         //A cute effect
         public PlayerHeartbeat heartBeat;
 
-        //Unlockable/Story progression
-        public bool hasHammer = false;
-        public bool hasCloth = false;
-        public bool hasSlingshot = false;
-        public bool hasLaceGarter = false;
-        public bool hasUkiwa = false;
-        public bool hasChaoPlush = false;
-        public bool hasGlowBracelet = false;
+        public UpgradeFlags upgradeFlags;
 
         public List<StoryFlag> storyFlags;
         public System.DateTime lastSaveTime;
@@ -126,6 +135,18 @@ namespace Amy
         public int universeNumber = 0;
         public DayEvents todayEvents;
 
+        //Important flags...
+        //SADX_NUDE - has SADX nude mod installed
+        //TAILS_CUNNY - has trans tails enabled in sadx nude mod
+
+        public static readonly string[] defaultStoryFlags = new string[]
+        {
+            "PROLOGUE_DONE",
+            "DEVCOMMENT",
+            "AMYDECAL_CLEAR",
+            "SADX_NUDE",
+            "TAILS_CUNNY"
+        };
 
         private void Awake()
         {
@@ -133,9 +154,13 @@ namespace Amy
             CreamStatus = SystemData.Instance.CreamParams.baseStats.makeCopy();
             todayEvents = new DayEvents();
             storyFlags = new List<StoryFlag>();
+            upgradeFlags = new UpgradeFlags();
+            
             heartBeat = gameObject.AddComponent<PlayerHeartbeat>();
 
             randomizeDayEvents();
+            seedStoryFlags();
+
             PlayerManager.Instance.universeNumber = Random.Range(1, int.MaxValue);
 
             GameObject inst = new GameObject("CHECKPOINT");
@@ -202,15 +227,36 @@ namespace Amy
 
         }
 
+        public void seedStoryFlags()
+        {
+            if (storyFlags == null)
+                storyFlags = new List<StoryFlag>();
+
+            foreach (string flagName in defaultStoryFlags)
+            {
+                int hash = Animator.StringToHash(flagName);
+                bool exists = false;
+
+                foreach (StoryFlag f in storyFlags)
+                {
+                    if (f.sceneHash == hash)
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (!exists)
+                    storyFlags.Add(new StoryFlag(hash, false));
+            }
+        }
+
 
         public bool getStoryFlag(string name)
         {
             return getStoryFlag(Animator.StringToHash(name));
         }
 
-        //Important flags...
-        //SADX_NUDE - has SADX nude mod installed
-        //TAILS_FUNNY - has trans tails enabled in sadx nude mod
 
         public bool getStoryFlag(int hash)
         {
@@ -473,7 +519,7 @@ namespace Amy
 
             if (pStats.checkVibe(VibeType.Dark) && !pStats.checkVibe(VibeType.Safe))
             {
-                if (pl.mChara == PlayableCharacter.Cream && !hasGlowBracelet)
+                if (pl.mChara == PlayableCharacter.Cream && !upgradeFlags.hasGlowBracelet)
                 {
                     inflictScaredStatus(pl);
                 }
@@ -854,6 +900,9 @@ namespace Amy
 
         public void inflictScaredStatus(Player pl, bool bikuri = false)
         {
+            if (currentCharacter == PlayableCharacter.Amy && PlayerManager.Instance.upgradeFlags.hasLaceGarter)
+                return;
+
             PlayerStatus pStats = pl.getStatus();
             
             if (!pStats.checkStatusEffect(PlayerStatusFX.Scared))
@@ -866,7 +915,6 @@ namespace Amy
                 pl.updateExpression();
             }
 
-            //pStats.scaredTimeLeft = time;
         }
 
 
@@ -1022,11 +1070,17 @@ namespace Amy
             daysTilMenstruation = 13;
             currentCharacter = PlayableCharacter.Amy;
 
+            seedStoryFlags();
 
             //Progress flags
-            hasHammer = false;
-            hasCloth = false;
-            hasSlingshot = false;
+            upgradeFlags.hasHammer = false;
+            upgradeFlags.hasCloth = false;
+            upgradeFlags.hasSlingshot = false;
+            upgradeFlags.hasLaceGarter = false;
+            upgradeFlags.hasUkiwa = false;
+            upgradeFlags.hasChaoPlush = false;
+            upgradeFlags.hasGlowBracelet = false;
+
 
             universeNumber = Random.Range(0, int.MaxValue);
 

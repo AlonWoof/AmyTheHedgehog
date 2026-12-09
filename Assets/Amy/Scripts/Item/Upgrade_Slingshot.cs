@@ -21,7 +21,7 @@ namespace Amy
 
 		protected override bool playerHasItem()
 		{
-			return PlayerManager.Instance.hasSlingshot;
+			return PlayerManager.Instance.upgradeFlags.hasSlingshot;
 		}
 
 
@@ -30,7 +30,7 @@ namespace Amy
 			//Insert some fancy cutscene or something.
 			mAnimator.Play("Disappear");
 
-			PlayerManager.Instance.hasSlingshot = true;
+			PlayerManager.Instance.upgradeFlags.hasSlingshot = true;
 			GameManager.Instance.playSystemSound(SystemData.Instance.AUDIO_itemGetJingle, 0.5f);
 
 			Invoke("Die", 5.0f);

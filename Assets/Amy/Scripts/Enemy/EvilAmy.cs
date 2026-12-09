@@ -293,7 +293,7 @@ namespace Amy
 			MusicManager.Instance.changeSongs(BGM_HURRYUP,0.01f);
 			yield return 0f;
 
-			PlayerManager.Instance.inflictScaredStatus(pl);
+			PlayerManager.Instance.inflictScaredStatus(pl, true);
 			currentMode = EvilAmyMode.Chase;
             chaseTimeLeft = 10.0f;
         }

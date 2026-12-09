@@ -76,7 +76,7 @@ namespace Amy
 
             if(creamMode)
             {
-                if(!PlayerManager.Instance.hasUkiwa)
+                if(!PlayerManager.Instance.upgradeFlags.hasUkiwa)
                 {
                     mPlayer.modeKilled.deathType = PlayerKilled.DeathType.Drowned;
                     mPlayer.changeCurrentMode(PlayerModes.KILLED);

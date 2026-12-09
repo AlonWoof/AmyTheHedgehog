@@ -425,7 +425,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			if (virtualAttackDown)
@@ -443,7 +443,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			if (!virtualAttackHeld && hammerJumpCharge > 0.01f && hammerJumpCharge < 0.9f)
@@ -520,7 +520,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			if (!canAirAttack)

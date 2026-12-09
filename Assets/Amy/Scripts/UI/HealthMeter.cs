@@ -61,8 +61,11 @@ namespace Amy
         {
 
             PlayerStatus pstats = PlayerManager.Instance.getCurrentPlayerStatus();
-            float despairAmount = ((PlayerStatus.MAX_COMFORT - pstats.getMaxComfort()) / PlayerStatus.MAX_COMFORT)*1.01f;
+            float rawDespair = (PlayerStatus.MAX_COMFORT - pstats.getMaxComfort()) / PlayerStatus.MAX_COMFORT;
 
+            // Add ~0.06f overlap only when despair is active so tendrils bleed over the magenta bar
+            float overlap = (rawDespair > 0.001f) ? 0.12f : 0.0f;
+            float despairAmount = Mathf.Clamp01(rawDespair + overlap);
 
             float targetScale = (pstats.currentComfort / PlayerStatus.MAX_COMFORT);
 

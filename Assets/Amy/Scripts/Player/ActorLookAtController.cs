@@ -18,37 +18,49 @@ namespace Amy
         public Transform overrideTransform;
 
         public bool lookingAtTarget = false;
+        public bool eyeOnly = false;
         public Vector3 desiredLookAt = Vector3.zero;
         public float z_offset = 0.0f;
 
+        Player player;
 
         // Start is called before the first frame update
         void Start()
         {
             eyeLook = GetComponentInChildren<EyeTarget>();
             headLook = GetComponentInChildren<LookAtIK>();
+            player = GetComponent<Player>();
         }
 
         // Update is called once per frame
         void LateUpdate()
         {
-
-
-
-            if (!headLook)
-                return;
-
-            if (!lookingAtTarget)
+            if (overrideTransform)
             {
-                headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.0f, Time.deltaTime * 16.0f);
-            }
-            else
-            {
-                headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.75f, Time.deltaTime * 16.0f);
-
-                headLook.solver.target.transform.position = Vector3.Lerp(headLook.solver.target.transform.position, desiredLookAt + (z_offset * Vector3.up), Time.deltaTime * 8.0f);
+                desiredLookAt = overrideTransform.position;
             }
 
+            if (Input.GetKey(KeyCode.L))
+            {
+                //eyeTarget.transform.position = GameManager.Instance.mainCamera.transform.position;
+                desiredLookAt = GameManager.Instance.mainCamera.transform.position;
+                lookingAtTarget = true;
+            }
+
+            bool suppressHeadLook = eyeOnly || IsInEyeOnlyPose();
+
+            if (headLook)
+            {
+                if (!lookingAtTarget || suppressHeadLook)
+                {
+                    headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.0f, Time.deltaTime * 16.0f);
+                }
+                else
+                {
+                    headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.75f, Time.deltaTime * 16.0f);
+                    headLook.solver.target.transform.position = Vector3.Lerp(headLook.solver.target.transform.position, desiredLookAt + (z_offset * Vector3.up), Time.deltaTime * 8.0f);
+                }
+            }
 
             if (!eyeLook)
                 return;
@@ -62,19 +74,20 @@ namespace Amy
                 eyeLook.overrideLook = true;
                 eyeLook.eyeTarget.transform.position = Vector3.Lerp(eyeLook.eyeTarget.transform.position, desiredLookAt + (z_offset * Vector3.up), Time.deltaTime * 16.0f);
             }
+        }
 
-            if(overrideTransform)
-            {
-                desiredLookAt = overrideTransform.position;
-            }
+        bool IsInEyeOnlyPose()
+        {
+            if (!player)
+                return false;
 
+            PlayerStatus pStats = player.getStatus();
 
-            if (Input.GetKey(KeyCode.L))
-            {
-                //eyeTarget.transform.position = GameManager.Instance.mainCamera.transform.position;
-                desiredLookAt = GameManager.Instance.mainCamera.transform.position;
-                lookingAtTarget = true;
-            }
+            // Automatically suppress head IK during Idle_Horny (or add other status/state checks here)
+            if (player.getStatus().checkStatusEffect(PlayerStatusFX.Horny))
+                return true;
+
+            return false;
         }
     }
 }

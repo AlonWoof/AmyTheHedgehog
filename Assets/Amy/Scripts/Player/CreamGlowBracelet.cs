@@ -30,7 +30,7 @@ namespace Amy
 			if (!braceletModel || !braceletLight)
 				return;
 
-			if (!PlayerManager.Instance.hasGlowBracelet)
+			if (!PlayerManager.Instance.upgradeFlags.hasGlowBracelet)
 			{
 				braceletModel.SetActive(false);
 			}

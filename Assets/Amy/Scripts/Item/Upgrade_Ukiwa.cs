@@ -29,7 +29,7 @@ namespace Amy
 
 		protected override bool playerHasItem()
 		{
-			return PlayerManager.Instance.hasUkiwa;
+			return PlayerManager.Instance.upgradeFlags.hasUkiwa;
 		}
 
 
@@ -62,7 +62,7 @@ namespace Amy
 			pl.transform.position = transform.position + Vector3.up * 10000.0f;
 
 			GameObject cutsceneObject = GameObject.Instantiate(ukiwaGetScene);
-			PlayerManager.Instance.hasUkiwa = true;
+			PlayerManager.Instance.upgradeFlags.hasUkiwa = true;
 
 			cutsceneObject.transform.position = transform.position;
 			cutsceneObject.transform.rotation = transform.rotation;

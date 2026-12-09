@@ -68,7 +68,7 @@ namespace Amy
 
 			currentScale = mPlayer.mAnimator.GetFloat("hammerScale");
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				currentScale = 0.0f;
 
 		}

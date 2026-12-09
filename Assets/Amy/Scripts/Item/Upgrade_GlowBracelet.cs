@@ -29,7 +29,7 @@ namespace Amy
 
 		protected override bool playerHasItem()
 		{
-			return PlayerManager.Instance.hasGlowBracelet;
+			return PlayerManager.Instance.upgradeFlags.hasGlowBracelet;
 		}
 
 
@@ -62,7 +62,7 @@ namespace Amy
 			pl.transform.position = transform.position + Vector3.up * 10000.0f;
 
 			GameObject cutsceneObject = GameObject.Instantiate(braceletGetScene);
-			PlayerManager.Instance.hasGlowBracelet = true;
+			PlayerManager.Instance.upgradeFlags.hasGlowBracelet = true;
 
 			cutsceneObject.transform.position = transform.position;
 			cutsceneObject.transform.rotation = transform.rotation;

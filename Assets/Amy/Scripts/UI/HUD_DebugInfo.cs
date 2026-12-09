@@ -1,6 +1,7 @@
 using MEC;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.SocialPlatforms.Impl;
 using UnityEngine.UI;
@@ -12,19 +13,20 @@ using UnityEngine.UI;
 namespace Amy
 {
 
-	public enum DebugInfoPage
+    public enum DebugInfoPage
     {
-		None,
-		PlayerInstance,
-		AmyStatus,
-		CreamStatus,
-		InventoryInfo,
-		SceneInfo,
-		EventInfo,
-		AIInfo,
-		PageCount
+        None,
+        PlayerInstance,
+        AmyStatus,
+        CreamStatus,
+        InventoryInfo,
+        SceneInfo,
+        EventInfo,
+        StoryFlags,
+        AIInfo,
+        PageCount
     }
-	public class HUD_DebugInfo : MonoBehaviour
+    public class HUD_DebugInfo : MonoBehaviour
 	{
 		public Text dbg_text;
 		public Player player;
@@ -39,10 +41,39 @@ namespace Amy
 		public bool tooManyTris = false;
 
 		public DebugInfoPage currentPage;
-		
+        private int statusCursorIndex = 0;
+        private int upgradeCursorIndex = 0;
+        private float prevDpadY = 0f;
+        private float prevDpadX = 0f;
 
-		// Start is called before the first frame update
-		void Start()
+        private FieldInfo[] getUpgradeFlagFields()
+        {
+            List<FieldInfo> boolFields = new List<FieldInfo>();
+
+            foreach (FieldInfo field in typeof(UpgradeFlags).GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (field.FieldType == typeof(bool))
+                    boolFields.Add(field);
+            }
+
+            return boolFields.ToArray();
+        }
+
+
+        private string getStoryFlagLabel(int hash)
+        {
+            foreach (string name in PlayerManager.defaultStoryFlags)
+            {
+                if (Animator.StringToHash(name) == hash)
+                    return name;
+            }
+
+            return "Hash (" + hash + ")";
+        }
+
+
+        // Start is called before the first frame update
+        void Start()
 	    {
 	        
 	    }
@@ -63,7 +94,121 @@ namespace Amy
 				if (currentPage == DebugInfoPage.PageCount)
 					currentPage = DebugInfoPage.None;
             }
-	    }
+
+			handleStatusMenuInput();
+			handleStoryFlagsMenuInput();
+        }
+
+        void handleStatusMenuInput()
+        {
+            if (currentPage != DebugInfoPage.AmyStatus && currentPage != DebugInfoPage.CreamStatus)
+                return;
+
+            // Replace "DPad Y" / "DPad X" with whatever you named axes 6 & 7 in Input Manager
+            float dpadY = Input.GetAxisRaw("Dpad Y");
+            float dpadX = Input.GetAxisRaw("Dpad X");
+
+            // Edge-trigger so holding the D-pad only moves 1 step per press
+            bool upPressed = (dpadY > 0.5f && prevDpadY <= 0.5f) || Input.GetKeyDown(KeyCode.UpArrow);
+            bool downPressed = (dpadY < -0.5f && prevDpadY >= -0.5f) || Input.GetKeyDown(KeyCode.DownArrow);
+            bool togglePressed = (Mathf.Abs(dpadX) > 0.5f && Mathf.Abs(prevDpadX) <= 0.5f)
+                                 || Input.GetKeyDown(KeyCode.RightArrow)
+                                 || Input.GetKeyDown(KeyCode.LeftArrow)
+                                 || Input.GetKeyDown(KeyCode.Return);
+
+            prevDpadY = dpadY;
+            prevDpadX = dpadX;
+
+            // Build list of toggleable flags (skipping None)
+            List<PlayerStatusFX> flags = new List<PlayerStatusFX>();
+            foreach (PlayerStatusFX fx in System.Enum.GetValues(typeof(PlayerStatusFX)))
+            {
+                if (fx != PlayerStatusFX.None)
+                    flags.Add(fx);
+            }
+
+            int totalRows = flags.Count + 1;
+
+            if (upPressed)
+                statusCursorIndex = (statusCursorIndex - 1 + totalRows) % totalRows;
+
+            if (downPressed)
+                statusCursorIndex = (statusCursorIndex + 1) % totalRows;
+
+            if (togglePressed)
+            {
+                PlayableCharacter targetChara = (currentPage == DebugInfoPage.AmyStatus)
+                    ? PlayableCharacter.Amy
+                    : PlayableCharacter.Cream;
+
+                PlayerStatus pstats = PlayerManager.Instance.getCharacterStatus(targetChara);
+
+                if (statusCursorIndex < flags.Count)
+                    pstats.statusFX ^= flags[statusCursorIndex];
+                else
+                    pstats.clearStatusEffects();
+
+                pstats.clampValues();
+
+                if (PlayerManager.Instance.currentCharacter == targetChara && player != null)
+                {
+                    player.updateExpression();
+                    player.updateHealth();
+                }
+            }
+        }
+
+        void handleStoryFlagsMenuInput()
+        {
+            if (currentPage != DebugInfoPage.StoryFlags)
+                return;
+
+            float dpadY = Input.GetAxisRaw("Dpad Y");
+            float dpadX = Input.GetAxisRaw("Dpad X");
+
+            bool upPressed = (dpadY > 0.5f && prevDpadY <= 0.5f) || Input.GetKeyDown(KeyCode.UpArrow);
+            bool downPressed = (dpadY < -0.5f && prevDpadY >= -0.5f) || Input.GetKeyDown(KeyCode.DownArrow);
+            bool togglePressed = (Mathf.Abs(dpadX) > 0.5f && Mathf.Abs(prevDpadX) <= 0.5f)
+                                 || Input.GetKeyDown(KeyCode.RightArrow)
+                                 || Input.GetKeyDown(KeyCode.LeftArrow)
+                                 || Input.GetKeyDown(KeyCode.Return);
+
+            prevDpadY = dpadY;
+            prevDpadX = dpadX;
+
+            FieldInfo[] upgradeFields = getUpgradeFlagFields();
+            List<StoryFlag> sFlags = PlayerManager.Instance.storyFlags;
+
+            int totalRows = upgradeFields.Length + sFlags.Count;
+            if (totalRows == 0)
+                return;
+
+            upgradeCursorIndex = Mathf.Clamp(upgradeCursorIndex, 0, totalRows - 1);
+
+            if (upPressed)
+                upgradeCursorIndex = (upgradeCursorIndex - 1 + totalRows) % totalRows;
+
+            if (downPressed)
+                upgradeCursorIndex = (upgradeCursorIndex + 1) % totalRows;
+
+            if (togglePressed)
+            {
+                if (upgradeCursorIndex < upgradeFields.Length)
+                {
+                    if (PlayerManager.Instance.upgradeFlags == null)
+                        PlayerManager.Instance.upgradeFlags = new UpgradeFlags();
+
+                    FieldInfo field = upgradeFields[upgradeCursorIndex];
+                    bool val = (bool)field.GetValue(PlayerManager.Instance.upgradeFlags);
+                    field.SetValue(PlayerManager.Instance.upgradeFlags, !val);
+                }
+                else
+                {
+                    int storyIdx = upgradeCursorIndex - upgradeFields.Length;
+                    sFlags[storyIdx].isFinished = !sFlags[storyIdx].isFinished;
+                }
+            }
+        }
 
         private void LateUpdate()
         {
@@ -114,7 +259,11 @@ namespace Amy
 					dbgstr += getEventInfo();
 					break;
 
-				case DebugInfoPage.SceneInfo:
+                case DebugInfoPage.StoryFlags:
+                    dbgstr += getStoryFlagsInfo();
+                    break;
+
+                case DebugInfoPage.SceneInfo:
 					dbgstr += getSceneInfo();
 					break;
 
@@ -154,33 +303,26 @@ namespace Amy
             dbgstr += "Magic: " + pstats.currentMagic + " / " + pstats.maxMagic + "\n";
 			dbgstr += "seenByCount: " + pstats.seenByCount + "\n";
 
-            dbgstr += "Status Effects: ";
+            dbgstr += "\nStatus Effects (Up/Down + Action):\n";
+            int rowIndex = 0;
 
-            if (pstats.checkStatusEffect(PlayerStatusFX.Scared))
-				dbgstr += "Scared ";
+            foreach (PlayerStatusFX fx in System.Enum.GetValues(typeof(PlayerStatusFX)))
+            {
+                if (fx == PlayerStatusFX.None)
+                    continue;
 
-			if (pstats.checkStatusEffect(PlayerStatusFX.Dirty))
-				dbgstr += "Dirty ";
+                bool isSelected = (rowIndex == statusCursorIndex);
+                bool isActive = pstats.checkStatusEffect(fx);
 
-			if (pstats.checkStatusEffect(PlayerStatusFX.Horny))
-				dbgstr += "Horny ";
+                string prefix = isSelected ? "<color=#FFFF00FF>> " : "  ";
+                string state = isActive ? "[ON]  " : "[OFF] ";
+                string suffix = isSelected ? "</color>\n" : "\n";
 
-            if (pstats.checkStatusEffect(PlayerStatusFX.Embarrassed))
-                dbgstr += "Embarrassed ";
+                dbgstr += prefix + state + fx.ToString() + suffix;
+                rowIndex++;
+            }
 
-            if (pstats.checkStatusEffect(PlayerStatusFX.BlueDay))
-                dbgstr += "BlueDay ";
-
-            if (pstats.checkStatusEffect(PlayerStatusFX.Relaxed))
-                dbgstr += "Relaxed ";
-
-            if (pstats.checkStatusEffect(PlayerStatusFX.GoodFood))
-                dbgstr += "GoodFood ";
-
-            if (pstats.checkStatusEffect(PlayerStatusFX.RecentOrgasm))
-				dbgstr += "RecentOrgasm ";
-
-			dbgstr += "\n\nVibes: ";
+            dbgstr += "\n\nVibes: ";
 
 			if(pstats.checkVibe(VibeType.Safe))
 				dbgstr += "Safe ";
@@ -289,7 +431,57 @@ namespace Amy
 			return dbgstr;
 		}
 
-		string getSceneInfo()
+        string getStoryFlagsInfo()
+        {
+            if (PlayerManager.Instance.upgradeFlags == null)
+                PlayerManager.Instance.upgradeFlags = new UpgradeFlags();
+
+            UpgradeFlags uFlags = PlayerManager.Instance.upgradeFlags;
+            FieldInfo[] upgradeFields = getUpgradeFlagFields();
+            List<StoryFlag> sFlags = PlayerManager.Instance.storyFlags;
+
+            string dbgstr = "UPGRADE FLAGS (Up/Down + Action):\n";
+            int row = 0;
+
+            for (int i = 0; i < upgradeFields.Length; i++)
+            {
+                bool isSelected = (row == upgradeCursorIndex);
+                bool isActive = (bool)upgradeFields[i].GetValue(uFlags);
+
+                string prefix = isSelected ? "<color=#FFFF00FF>> " : "  ";
+                string state = isActive ? "[ON]  " : "[OFF] ";
+                string suffix = isSelected ? "</color>\n" : "\n";
+
+                dbgstr += prefix + state + upgradeFields[i].Name + suffix;
+                row++;
+            }
+
+            dbgstr += "\nSTORY FLAGS:\n";
+
+            if (sFlags.Count == 0)
+            {
+                dbgstr += "  SORRY NOTHING\n";
+            }
+            else
+            {
+                for (int i = 0; i < sFlags.Count; i++)
+                {
+                    bool isSelected = (row == upgradeCursorIndex);
+                    bool isActive = sFlags[i].isFinished;
+
+                    string prefix = isSelected ? "<color=#FFFF00FF>> " : "  ";
+                    string state = isActive ? "[ON]  " : "[OFF] ";
+                    string suffix = isSelected ? "</color>\n" : "\n";
+
+                    dbgstr += prefix + state + getStoryFlagLabel(sFlags[i].sceneHash) + suffix;
+                    row++;
+                }
+            }
+
+            return dbgstr;
+        }
+
+        string getSceneInfo()
         {
 
 			if (!countTriangleCoroutine.IsRunning)

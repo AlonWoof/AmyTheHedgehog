@@ -49,12 +49,18 @@ namespace Amy
 			if (player.currentMode == PlayerModes.RUBBING)
 				desiredExcitement = 6.0f;
 
+
 			PlayerStatus pStats = PlayerManager.Instance.getCurrentPlayerStatus();
 
+            desiredExcitement *= (pStats.currentComfort / PlayerStatus.MAX_COMFORT) * 1.5f;
 
-			desiredExcitement *= (pStats.currentComfort / PlayerStatus.MAX_COMFORT) * 1.5f;
+            if (pStats.checkStatusEffect(PlayerStatusFX.Horny))
+                desiredExcitement *= 1.5f;
 
-			desiredExcitement = Mathf.Clamp(desiredExcitement, 0.25f, 3.0f);
+            if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
+                desiredExcitement *= 0.25f;
+
+            desiredExcitement = Mathf.Clamp(desiredExcitement, 0.25f, 3.0f);
 
 			excitement = Mathf.Lerp(excitement, desiredExcitement, Time.deltaTime);
         }

@@ -1100,8 +1100,11 @@ namespace Amy
             }
 
             // Only blend in the override when grounded, in NORMAL mode, standing still, and a condition is active
-            bool canShowOverride = (currentMode == PlayerModes.NORMAL && isOnGround && acceleration.magnitude < 0.15f && targetState != "");
+            bool canShowOverride = (isOnGround && acceleration.magnitude < 0.15f && targetState != "");
             float desiredWeight = canShowOverride ? 1.0f : 0.0f;
+
+			if (currentMode != PlayerModes.NORMAL && currentMode != PlayerModes.LISTENING)
+				canShowOverride = false;
 
             idleOverrideWeight = Mathf.MoveTowards(idleOverrideWeight, desiredWeight, Time.deltaTime * 1.5f);
             mAnimator.SetLayerWeight(idleOverrideLayer, idleOverrideWeight);
@@ -1685,7 +1688,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			acceleration = Vector3.zero;
@@ -1761,7 +1764,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			//acceleration = Vector3.zero;
@@ -1983,7 +1986,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			if(Input.GetButton("Attack") && hammerJumpCharge < 1.0f)
@@ -2009,7 +2012,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			if (Input.GetButtonDown("Attack") )
@@ -2027,7 +2030,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			if (!Input.GetButton("Attack") && hammerJumpCharge > 0.01f && hammerJumpCharge < 0.9f)
@@ -2062,7 +2065,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasHammer)
+			if (!PlayerManager.Instance.upgradeFlags.hasHammer)
 				return;
 
 			if (!canAirAttack)
@@ -2161,7 +2164,7 @@ namespace Amy
 			if (PlayerManager.Instance.isSmallRoom)
 				return;
 
-			if (!PlayerManager.Instance.hasSlingshot)
+			if (!PlayerManager.Instance.upgradeFlags.hasSlingshot)
 				return;
 
 			if (speed.magnitude > 5.3f)
