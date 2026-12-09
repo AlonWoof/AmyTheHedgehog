@@ -31,6 +31,7 @@ namespace Amy
 
         public AudioClip[] rubbing;
         public AudioClip[] cumming;
+        public AudioClip[] kya;
 
         public AudioSource voiceSource;
 

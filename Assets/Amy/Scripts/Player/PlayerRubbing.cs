@@ -20,8 +20,11 @@ namespace Amy
 
 		public GameObject cunnyDripFX;
 		public SkinnedMeshRenderer karadaMesh = null;
+        CoroutineHandle startRoutine;
+        float cancelGraceTimer = 0.0f;
+        float cancelHoldTimer = 0.0f; 
 
-		enum MasturbationPhase
+        enum MasturbationPhase
         {
 			Main,
 			Close,
@@ -81,16 +84,41 @@ namespace Amy
 				return;
 			}
 
-			//Sometimes a girl needs a little break~
-			Timing.RunCoroutine(doStartRubbing().CancelWith(gameObject));
+			cancelGraceTimer = 0.0f;
+			cancelHoldTimer = 0.0f;
+
+            //Sometimes a girl needs a little break~
+            startRoutine = Timing.RunCoroutine(doStartRubbing().CancelWith(gameObject));
 
 		}
 
         private void OnDisable()
         {
-			if(mPlayer.tpc)
+            Timing.KillCoroutines(startRoutine);
+
+            if (mPlayer.tpc)
 				mPlayer.tpc.changeCameraMode(TPCMode.Normal);
-		}
+
+            if (Gamepad.current != null)
+                Gamepad.current.SetMotorSpeeds(0.0f, 0.0f);
+        }
+
+        public void cancelRubbing()
+        {
+            Timing.KillCoroutines(startRoutine);
+
+            if (cunnyDripFX)
+                cunnyDripFX.SetActive(false);
+
+            if (Gamepad.current != null)
+                Gamepad.current.SetMotorSpeeds(0.0f, 0.0f);
+
+            mPlayer.getStatus().setStatusEffect(PlayerStatusFX.Horny);
+            mAnimator.CrossFade("Idle", 0.2f);
+            mPlayer.tpc.changeCameraMode(TPCMode.Normal);
+            mPlayer.changeCurrentMode(PlayerModes.NORMAL);
+            
+        }
 
         public IEnumerator<float> doStartRubbing()
 		{
@@ -116,7 +144,26 @@ namespace Amy
 		}
 
 
-		public IEnumerator<float> doOrgasm()
+        public IEnumerator<float> doCaughtReaction()
+        {
+            // Play a startled jump/flinch animation if you have one (or crossfade straight to Idle)
+            mAnimator.CrossFade("Idle_Hazukashii", 0.15f);
+
+            mPlayer.tpc.shakeCamera(0.1f, 0.15f);
+            GameManager.Instance.hitStun(0.03f, 0.0f);
+
+            if (!mPlayer.isAiControlled)
+                GameManager.Instance.controllerRumble(0.15f, 0.5f, 0.5f);
+
+            yield return Timing.WaitForSeconds(0.8f);
+
+            mAnimator.CrossFade("Idle", 0.2f);
+            mPlayer.tpc.changeCameraMode(TPCMode.Normal);
+            mPlayer.changeCurrentMode(PlayerModes.NORMAL);
+        }
+
+
+        public IEnumerator<float> doOrgasm()
         {
 			bool cancel = false;
 
@@ -124,14 +171,15 @@ namespace Amy
 
 			mAnimator.Play("Rubbing_Cum");
 			createCumFX();
-            yield return Timing.WaitForSeconds(2.5f);
-
-			if (!mPlayer.isAiControlled)
-				GameManager.Instance.controllerRumble(1.0f, 1.0f, 1.0f);
 
             //Really hit the spot <3
             mPlayer.getStatus().unSetStatusEffect(PlayerStatusFX.Horny);
             mPlayer.getStatus().setStatusEffect(PlayerStatusFX.RecentOrgasm);
+
+            yield return Timing.WaitForSeconds(2.5f);
+
+			if (!mPlayer.isAiControlled)
+				GameManager.Instance.controllerRumble(1.0f, 1.0f, 1.0f);
 
 
             cunnyDripFX.SetActive(false);
@@ -216,12 +264,17 @@ namespace Amy
 				return false;
 			}
 
-
-			if (pstats.checkVibe(VibeType.Scary) || pstats.checkStatusEffect(PlayerStatusFX.Scared))
+			if (pstats.checkVibe(VibeType.Scary))
 			{
 				showCantMasturbateMessage(cantMasturbateReason.Scared);
 				return false;
 			}
+
+			if(pstats.checkStatusEffect(PlayerStatusFX.Scared) && !pstats.checkVibe(VibeType.Safe))
+			{
+                showCantMasturbateMessage(cantMasturbateReason.Scared);
+                return false;
+            }
 
 			if (pstats.checkStatusEffect(PlayerStatusFX.Dirty))
             {
@@ -244,6 +297,8 @@ namespace Amy
 					break;
 
 				case MasturbationPhase.Close:
+					//Self-soothing getsure. 
+					mPlayer.getStatus().unSetStatusEffect(PlayerStatusFX.Scared);
 					mAnimator.CrossFade("Rubbing_Close", 0.7f);
 					mAnimator.SetFloat("animSpeed", 1.0f);
 					phaseTimeLeft = Random.Range(10, 15);
@@ -255,7 +310,24 @@ namespace Amy
 
                     Timing.RunCoroutine(doOrgasm());
 					break;
-			}
+
+                case MasturbationPhase.Caught:
+                    Timing.KillCoroutines(startRoutine);
+
+                    if (cunnyDripFX)
+                        cunnyDripFX.SetActive(false);
+
+                    if (Gamepad.current != null)
+                        Gamepad.current.SetMotorSpeeds(0.0f, 0.0f);
+
+                    mPlayer.getStatus().setStatusEffect(PlayerStatusFX.Embarrassed);
+                    mPlayer.getStatus().setStatusEffect(PlayerStatusFX.Horny);
+                    mPlayer.mVoice.playVoice(mPlayer.mVoice.kya, true); // Or your startled/surprised clip
+                    mAnimator.Play("Face_Kowaii"); // Or "Face_Horny" / surprised face clip
+
+                    Timing.RunCoroutine(doCaughtReaction().CancelWith(gameObject));
+                    break;
+            }
 
 			phase = np;
         }
@@ -271,7 +343,39 @@ namespace Amy
 		void Update()
 	    {
 
-			float healRate = 0.0f;
+            if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
+                return;
+
+
+            if ((phase == MasturbationPhase.Main || phase == MasturbationPhase.Close) && mPlayer.getStatus().seenByCount > 0)
+            {
+                changePhase(MasturbationPhase.Caught);
+                return;
+            }
+
+            if (phase != MasturbationPhase.Cum && !GameManager.Instance.playerInputDisabled)
+            {
+                if (Input.GetButton("Cancel"))
+                {
+                    cancelHoldTimer += Time.deltaTime;
+                    if (cancelHoldTimer >= 0.2f)
+                    {
+                        cancelRubbing();
+                        return;
+                    }
+                }
+                else
+                {
+                    cancelHoldTimer = 0.0f;
+                }
+            }
+            else
+            {
+                cancelHoldTimer = 0.0f;
+            }
+
+
+            float healRate = 0.0f;
 			float animProgress = mAnimator.GetFloat("animProgress");
 			float rumbleStrength = 0.5f;
 
@@ -371,8 +475,10 @@ namespace Amy
 					break;
 
 				case cantMasturbateReason.Scared:
-					reasonMessage = "I'm too scared!";
+					reasonMessage = "It's not safe here...";
 					break;
+
+
 
 				case cantMasturbateReason.Cream:
 					reasonMessage = "I can't do that in front of Cream!";

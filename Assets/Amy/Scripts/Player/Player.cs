@@ -1101,10 +1101,11 @@ namespace Amy
 
             // Only blend in the override when grounded, in NORMAL mode, standing still, and a condition is active
             bool canShowOverride = (isOnGround && acceleration.magnitude < 0.15f && targetState != "");
-            float desiredWeight = canShowOverride ? 1.0f : 0.0f;
 
-			if (currentMode != PlayerModes.NORMAL && currentMode != PlayerModes.LISTENING)
-				canShowOverride = false;
+            if (currentMode != PlayerModes.NORMAL && currentMode != PlayerModes.LISTENING)
+                canShowOverride = false;
+
+            float desiredWeight = canShowOverride ? 1.0f : 0.0f;
 
             idleOverrideWeight = Mathf.MoveTowards(idleOverrideWeight, desiredWeight, Time.deltaTime * 1.5f);
             mAnimator.SetLayerWeight(idleOverrideLayer, idleOverrideWeight);
@@ -1233,7 +1234,10 @@ namespace Amy
 
 			if (mChara == PlayableCharacter.Cream)
 				updateEars();
-		}
+
+            idleOverrideWeight = 0.0f; 
+			mAnimator.SetLayerWeight(idleOverrideLayer, 0.0f);
+        }
 
 		public void CalcSlope()
 		{
