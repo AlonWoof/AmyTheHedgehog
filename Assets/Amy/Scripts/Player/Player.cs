@@ -950,7 +950,6 @@ namespace Amy
 					modeSlingshot.aim_y += Random.Range(-15.0f, 15.0f);
 					modeSlingshot.aim_x += Random.Range(-5.0f, 5.0f);
 
-					
 				}
 
 
@@ -2479,7 +2478,31 @@ namespace Amy
 			return Quaternion.Inverse(transform.rotation) * input;
         }
 
-		void averageGroundNormal()
+        //Because this pissed me off SO MUCH in Sonic Heroes...
+        public void checkKnockbackObstacles(ref float knockPower)
+        {
+            Vector3 origin = transform.position + WorldToPlayerSpace(Vector3.up * 0.5f);
+            Vector3 backDir = -transform.forward;
+
+            // Rear-wall check (stops tunneling through thin/single-sided walls)
+            float wallCheckDist = Mathf.Max(0.45f, Mathf.Abs(speed.z) * Time.fixedDeltaTime * 2.0f);
+            if (Physics.Raycast(origin, backDir, out RaycastHit wallHit, wallCheckDist, mColMask))
+            {
+                knockPower = 0.0f;
+                acceleration.z = 0.0f;
+                speed.z = 0.0f;
+                return;
+            }
+
+            // Short ledge check
+            Vector3 ledgeStart = origin + (backDir * 2.0f);
+            if (!Physics.Raycast(ledgeStart, Vector3.down, 3.0f, mColMask))
+            {
+                knockPower = Mathf.MoveTowards(knockPower, 0.0f, 45.0f * Time.fixedDeltaTime);
+            }
+        }
+
+        void averageGroundNormal()
         {
 			Vector3 total = Vector3.zero;
 

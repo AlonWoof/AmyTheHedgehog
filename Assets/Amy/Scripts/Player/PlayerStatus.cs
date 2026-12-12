@@ -160,6 +160,13 @@ namespace Amy
             unSetStatusEffect(PlayerStatusFX.Scared);
             unSetStatusEffect(PlayerStatusFX.BlueDay);
             unSetStatusEffect(PlayerStatusFX.GoodFood);
+            unSetStatusEffect(PlayerStatusFX.Tired);
+            unSetStatusEffect(PlayerStatusFX.RecentOrgasm);
+            unSetStatusEffect(PlayerStatusFX.Embarrassed);
+
+            //Heal
+            currentComfort = getMaxComfort();
+            currentMagic = maxMagic;
         }
 
         public float getMaxComfort()

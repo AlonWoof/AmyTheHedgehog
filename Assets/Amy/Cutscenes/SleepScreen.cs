@@ -15,7 +15,6 @@ namespace Amy
 	{
 
 		public CoroutineHandle routineHandle;
-		public Text nextDayText;
 
 		// Start is called before the first frame update
 		void Start()
@@ -32,7 +31,6 @@ namespace Amy
 			yield return Timing.WaitForSeconds(4.0f);
 
 			PlayerManager.Instance.advanceDay();
-
 			PlayerManager.Instance.decidePlayerNPCLocation();
 
 			yield return Timing.WaitForSeconds(2.0f);

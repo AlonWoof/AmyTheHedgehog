@@ -23,6 +23,15 @@ namespace Amy
         public static Color choiceInactiveColor = new Color();
     }
 
+    public static class CameraPriority
+    {
+        public const int Inactive = -100;
+        public const int Gameplay = 10;   // ThirdPersonCamera default
+        public const int Aiming = 50;   // SlingshotAimer active
+        public const int Cutscene = 100;  // Cutscene / scripted cameras
+        public const int DebugFreecam = 9999; // Always wins over every camera in the game
+    }
+
     public static class TimeLengths
     {
 
@@ -242,6 +251,9 @@ namespace Amy
             Time.timeScale = 0.0f;
             mainCamera.GetComponent<Cinemachine.CinemachineBrain>().m_UpdateMethod = Cinemachine.CinemachineBrain.UpdateMethod.LateUpdate;
             gamePaused = true;
+
+            if (UIManager.Instance != null && UIManager.Instance.statusMenu != null)
+                UIManager.Instance.statusMenu.gameObject.SetActive(true);
         }
 
         public void unPauseGame()
@@ -249,6 +261,13 @@ namespace Amy
             Time.timeScale = 1.0f;
             mainCamera.GetComponent<Cinemachine.CinemachineBrain>().m_UpdateMethod = Cinemachine.CinemachineBrain.UpdateMethod.FixedUpdate;
             gamePaused = false;
+
+            if (UIManager.Instance != null &&
+                UIManager.Instance.statusMenu != null &&
+                UIManager.Instance.statusMenu.gameObject.activeSelf)
+            {
+                UIManager.Instance.statusMenu.gameObject.SetActive(false);
+            }
         }
 
         public void enablePlayerInput()

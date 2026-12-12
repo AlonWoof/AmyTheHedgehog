@@ -64,6 +64,7 @@ namespace Amy
             float strength = Mathf.Lerp(idleStrength, maxStrength, _currentFactor);
             float speed = Mathf.Lerp(idleSpeed, maxSpeed, _currentFactor);
 
+
             laceRenderer.GetPropertyBlock(_propBlock, materialIndex);
             _propBlock.SetFloat(_strengthID, strength);
             _propBlock.SetFloat(_speedID, speed);

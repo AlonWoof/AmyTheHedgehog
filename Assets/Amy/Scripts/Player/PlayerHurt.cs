@@ -111,8 +111,6 @@ namespace Amy
 
 			float knockDecay = 8.0f;
 
-			checkForKillTrigger();
-
 			if (knockPower > 0.0f)
 			{
 				knockPower -= (knockDecay * Time.fixedDeltaTime);
@@ -132,11 +130,13 @@ namespace Amy
 			if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
 				return;
 
-			mPlayer.CalcVerticalVelocity();
+            mPlayer.CalcVerticalVelocity();
 			mPlayer.applyFriction();
-			mPlayer.updatePosition();
+            mPlayer.checkKnockbackObstacles(ref knockPower);
+            mPlayer.updatePosition();
 			mPlayer.updateRotation();
 			updateIsGrounded();
+			
 		}
 
 		void updateIsGrounded()
@@ -181,8 +181,6 @@ namespace Amy
 					mPlayer.isOnGround = true;
 				}
 
-
-
 				mPlayer.groundNormal = hitInfo.normal;
 				framesAirborne = 0;
 
@@ -205,29 +203,7 @@ namespace Amy
 
 		}
 
-		//Because this pissed me off SO MUCH in Sonic Heroes...
-		void checkForKillTrigger()
-        {
-			Vector3 yeetDirection = -transform.forward;
-
-			Vector3 start = transform.position + yeetDirection * 5.0f;
-			Vector3 end = start + (Vector3.down * 128.0f);
-
-			RaycastHit hitInfo = new RaycastHit();
-
-			Debug.DrawLine(start, end, Color.yellow, 1.0f);
-
-			if(Physics.Linecast(start, end, out hitInfo))
-            {
-				if(hitInfo.collider.GetComponentInChildren<FallingKillPlane>())
-                {
-					knockPower *= 0.95f;
-
-					Debug.DrawLine(start, end, Color.red, 10.0f);
-				}
-            }
-        }
-
+		
 		// Update is called once per frame
 		void Update()
 	    {

@@ -14,7 +14,7 @@ namespace Amy
         void Start()
         {
             vCam.enabled = false;
-            vCam.Priority = -1000;
+            vCam.Priority = CameraPriority.Inactive;
         }
 
         // Update is called once per frame
@@ -31,7 +31,7 @@ namespace Amy
                 return;
 
             vCam.enabled = true;
-            vCam.Priority = 1000;
+            vCam.Priority = CameraPriority.Cutscene;
         }
 
         private void OnTriggerExit(Collider other)
@@ -42,7 +42,7 @@ namespace Amy
                 return;
 
             vCam.enabled = false;
-            vCam.Priority = -1000;
+            vCam.Priority = CameraPriority.Inactive;
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Amy
         public GameObject ingameHUD;
         public DialogBox messageBox;
         public ContextButton contextButton;
-        public ItemMenu itemMenu;
+        public StatusMenu statusMenu;
 
         Fader mFader;
 
@@ -41,7 +41,7 @@ namespace Amy
             mHudGroup = inst.GetComponentInChildren<CanvasGroup>(true);
             messageBox = inst.GetComponentInChildren<DialogBox>(true);
             contextButton = inst.GetComponentInChildren<ContextButton>(true);
-            itemMenu = inst.GetComponentInChildren<ItemMenu>(true);
+            statusMenu = inst.GetComponentInChildren<StatusMenu>(true);
 
             DontDestroyOnLoad(inst.gameObject);
         }

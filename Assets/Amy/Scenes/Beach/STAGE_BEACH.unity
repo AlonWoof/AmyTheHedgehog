@@ -15,14 +15,14 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 9
   m_Fog: 1
-  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogColor: {r: 0, g: 0, b: 0, a: 0}
   m_FogMode: 3
-  m_FogDensity: 0
+  m_FogDensity: 0.02
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.13438945, g: 0.15166345, b: 0.18867922, a: 1}
-  m_AmbientEquatorColor: {r: 0.5871752, g: 0.5954582, b: 0.6132076, a: 1}
-  m_AmbientGroundColor: {r: 0.9009434, g: 0.9339623, b: 1, a: 1}
+  m_AmbientSkyColor: {r: 0.18320575, g: 0.20009343, b: 0.21698111, a: 1}
+  m_AmbientEquatorColor: {r: 0.16318086, g: 0.1792453, b: 0.16318086, a: 0}
+  m_AmbientGroundColor: {r: 0.20754719, g: 0.18111429, b: 0.20754719, a: 0}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -196,14 +196,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 204124260}
-  - component: {fileID: 204124261}
+  - component: {fileID: 204124262}
   m_Layer: 0
   m_Name: DarkVibes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &204124260
 Transform:
   m_ObjectHideFlags: 0
@@ -218,7 +218,7 @@ Transform:
   m_Father: {fileID: 1537977048}
   m_RootOrder: 8
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &204124261
+--- !u!114 &204124262
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -231,7 +231,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   range: 10000
-  vibeFlags: 32
+  vibeFlags: 24
 --- !u!1001 &224354811
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3773,7 +3773,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1537977048
 Transform:
   m_ObjectHideFlags: 0

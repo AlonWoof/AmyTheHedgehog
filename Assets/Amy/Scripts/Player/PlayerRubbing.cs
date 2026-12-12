@@ -258,12 +258,6 @@ namespace Amy
 				return false;
 			}
 
-			if (pstats.checkVibe(VibeType.Dirty))
-			{
-				showCantMasturbateMessage(cantMasturbateReason.DirtyPlace);
-				return false;
-			}
-
 			if (pstats.checkVibe(VibeType.Scary))
 			{
 				showCantMasturbateMessage(cantMasturbateReason.Scared);
@@ -276,7 +270,14 @@ namespace Amy
                 return false;
             }
 
-			if (pstats.checkStatusEffect(PlayerStatusFX.Dirty))
+
+            if (pstats.checkVibe(VibeType.Dirty))
+            {
+                showCantMasturbateMessage(cantMasturbateReason.DirtyPlace);
+                return false;
+            }
+
+            if (pstats.checkStatusEffect(PlayerStatusFX.Dirty))
             {
 				showCantMasturbateMessage(cantMasturbateReason.DirtyAmy);
 				return false;

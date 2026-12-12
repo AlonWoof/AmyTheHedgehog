@@ -142,7 +142,7 @@ namespace Amy
 			yield return 0f;
 
 			GameManager.Instance.changeCameraBlendMode(GameManager.blend_mode.slow);
-			vCam.Priority = 999;
+			vCam.Priority = CameraPriority.Cutscene;
 
 			CoroutineHandle menuCoroutine = mainMenu.enableMenu();
 
@@ -154,7 +154,7 @@ namespace Amy
 				GameManager.Instance.playerInputDisabled = true;
 			}
 
-			vCam.Priority = -100;
+			vCam.Priority = CameraPriority.Inactive;
 			GameManager.Instance.enablePlayerInput();
 			pl.changeCurrentMode(PlayerModes.NORMAL);
 			

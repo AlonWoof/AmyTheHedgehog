@@ -96,5 +96,17 @@ namespace Amy
         {
 			slingPulled = true;
         }
-	}
+
+        private void OnEnable()
+        {
+			if (vCam)
+				vCam.Priority = CameraPriority.Aiming;
+        }
+
+        private void OnDisable()
+        {
+            if (vCam)
+                vCam.Priority = CameraPriority.Inactive;
+        }
+    }
 }

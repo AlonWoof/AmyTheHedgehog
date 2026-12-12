@@ -28,6 +28,9 @@ namespace Amy
                 if(warpToSafePoint)
                 {
                     pl.transform.position = pl.lastSafeGroundPosition;
+                    pl.changeCurrentMode(PlayerModes.NORMAL);
+                    pl.clearAccel();
+                    pl.clearSpeed();
                 }
             }
         }

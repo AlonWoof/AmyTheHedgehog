@@ -150,7 +150,9 @@ namespace Amy
 				aimer.gameObject.SetActive(false);
 				aimer.slingshot_model.SetActive(false);
 			}
-		}
+
+            GameManager.Instance.resetCameraBlendMode();
+        }
 
         private void Update()
         {
@@ -324,14 +326,14 @@ namespace Amy
         {
 			if (GameManager.Instance.playerInputDisabled)
 			{
-				resetToNormalMode();
+				//resetToNormalMode();
 				return;
 			}
 
 			if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
 			{
-				resetToNormalMode();
-				return;
+				//resetToNormalMode();
+				//return;
 			}
 
 

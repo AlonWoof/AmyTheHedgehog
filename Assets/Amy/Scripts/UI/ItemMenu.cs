@@ -175,7 +175,6 @@ namespace Amy
 				return;
 
 			PlayerManager.Instance.useItem(menuEntry[currentChoice].mData);
-			PlayerManager.Instance.closeItemMenu();
 			selectTimeout = 1.0f;
 		}
 

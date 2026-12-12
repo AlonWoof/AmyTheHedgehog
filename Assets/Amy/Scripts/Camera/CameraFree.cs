@@ -36,15 +36,18 @@ namespace Amy
 	    // Start is called before the first frame update
 	    void Start()
 	    {
-	        
-	    }
+            
+        }
 
         private void OnEnable()
         {
 			vCam = GetComponent<CinemachineVirtualCamera>();
 
-			vCam.Priority = 99999;
-			Time.timeScale = 0;
+            GameManager.Instance.resetCameraBlendMode();
+            vCam.Priority = CameraPriority.DebugFreecam;
+            vCam.MoveToTopOfPrioritySubqueue();
+
+            Time.timeScale = 0;
 			GameManager.Instance.mainCamera.GetComponent<Cinemachine.CinemachineBrain>().m_UpdateMethod = Cinemachine.CinemachineBrain.UpdateMethod.LateUpdate;
 
 			controlWasDisabled = GameManager.Instance.playerInputDisabled;
@@ -58,10 +61,10 @@ namespace Amy
 
         private void OnDisable()
         {
-			vCam.Priority = -99999;
-			Time.timeScale = 1.0f;
-			GameManager.Instance.mainCamera.GetComponent<Cinemachine.CinemachineBrain>().m_UpdateMethod = Cinemachine.CinemachineBrain.UpdateMethod.FixedUpdate;
+            vCam.Priority = CameraPriority.Inactive;
 
+            Time.timeScale = 1.0f;
+			GameManager.Instance.mainCamera.GetComponent<Cinemachine.CinemachineBrain>().m_UpdateMethod = Cinemachine.CinemachineBrain.UpdateMethod.FixedUpdate;
 
 			if (!controlWasDisabled)
 				GameManager.Instance.enablePlayerInput();

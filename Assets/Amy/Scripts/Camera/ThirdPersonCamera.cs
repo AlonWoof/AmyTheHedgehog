@@ -65,6 +65,10 @@ namespace Amy
         private void Awake()
         {
 			vCam = gameObject.AddComponent<CinemachineVirtualCamera>();
+
+            if(vCam)
+                vCam.Priority = CameraPriority.Gameplay;
+
             colMask = LayerMask.GetMask("Collision", "CameraCollision", "NonWalkable");
 
             Cursor.lockState = CursorLockMode.Locked;
@@ -102,6 +106,11 @@ namespace Amy
 
             if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
                 pausedUpdate();
+            else
+            {
+                if (vCam)
+                    vCam.Priority = CameraPriority.Gameplay;
+            }
 
             if (dof)
             {
@@ -121,6 +130,9 @@ namespace Amy
         {
             if (!playerTransform)
                 return;
+
+            if (vCam)
+                vCam.Priority = CameraPriority.DebugFreecam - 1;
 
             updateLookPosition();
             updateDesiredPosition();

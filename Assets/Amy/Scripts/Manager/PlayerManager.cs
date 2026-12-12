@@ -74,7 +74,6 @@ namespace Amy
     }
 
 
-
     public class PlayerManager : Singleton<PlayerManager>
 	{
 
@@ -334,7 +333,6 @@ namespace Amy
 
 
             updatePlayTime();
-            handleItemMenu();
 
             getCurrentPlayerStatus().clampValues();
         }
@@ -359,25 +357,6 @@ namespace Amy
             }
         }
 
-        void handleItemMenu()
-        {
-            ItemMenu itm = UIManager.Instance.itemMenu;
-
-            if(canOpenItemMenu())
-            {
-                if (Input.GetButtonDown("Select") || Input.GetKeyDown(KeyCode.Tab))
-                {
-                    if (!itemMenuOpen)
-                    {
-                        openItemMenu();
-                    }
-                    else
-                    {
-                        closeItemMenu();
-                    }
-                }
-            }
-        }
 
 
         void updatePlayTime()
@@ -471,10 +450,32 @@ namespace Amy
         {
             PlayerStatus pStats = pl.getStatus();
 
+            
+            
+
+
+
             // 1. Active threat drain (Scared is the only status that drains toward 0)
             if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
             {
-                pStats.currentComfort -= 1.5f * Time.deltaTime;
+                //Lace garter immunity~
+                if (pl.mChara == PlayableCharacter.Amy && PlayerManager.Instance.upgradeFlags.hasLaceGarter)
+                {
+                    pStats.unSetStatusEffect(PlayerStatusFX.Scared);
+                    pl.updateExpression();
+                }
+                else
+                {
+                    float scaredDrain = 1.5f;
+
+                    if (pStats.checkVibe(VibeType.Scary))
+                        scaredDrain = 3.0f;
+
+                    if (pStats.checkVibe(VibeType.Safe))
+                        scaredDrain = 0.5f;
+
+                    pStats.currentComfort -= scaredDrain * Time.deltaTime;
+                }
             }
 
             // 2. Cozy buff & sanctuary regeneration (clamped by getMaxComfort())
@@ -492,10 +493,10 @@ namespace Amy
             if (healRate > 0.0f)
                 pStats.currentComfort += healRate * Time.deltaTime;
 
-            if(pStats.checkStatusEffect(PlayerStatusFX.Horny))
-            {
+            if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
+                heartBeat.RequestHeartbeat(0.5f);
+            else if (pStats.checkStatusEffect(PlayerStatusFX.Horny))
                 heartBeat.RequestHeartbeat(0.15f);
-            }
 
             pStats.clampValues();
             pl.updateHealth();
@@ -826,21 +827,6 @@ namespace Amy
             return true;
         }
 
-        public void openItemMenu()
-        {
-
-            ItemMenu itm = UIManager.Instance.itemMenu;
-
-            itm.openMenu();
-        }
-
-        public void closeItemMenu()
-        {
-
-            ItemMenu itm = UIManager.Instance.itemMenu;
-
-            itm.closeMenu();
-        }
 
         public void useItem(string itemName)
         {
@@ -1017,6 +1003,7 @@ namespace Amy
                 // Roll a random combination of your active status flags (bits 0..5 -> 1..63)
                 int randomMask = Random.Range(1, 64);
                 getCurrentPlayerStatus().statusFX = (PlayerStatusFX)randomMask;
+                
 
                 // Optional: scramble Comfort to a random mid-range value too!
                 getCurrentPlayerStatus().currentComfort = Random.Range(35.0f, 95.0f);

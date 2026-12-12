@@ -69,9 +69,9 @@ namespace Amy
 
             float targetScale = (pstats.currentComfort / PlayerStatus.MAX_COMFORT);
 
-            despairBar.transform.localScale = Vector3.Lerp(despairBar.transform.localScale, new Vector3(1, -despairAmount, 1), Time.deltaTime * 4.0f);
-            comfortBar.transform.localScale = new Vector3(1, targetScale, 1);
-            comfortBarBG.transform.localScale = Vector3.Lerp(comfortBarBG.transform.localScale, new Vector3(1, targetScale, 1), Time.deltaTime * 4.0f);
+            despairBar.transform.localScale = Vector3.Lerp(despairBar.transform.localScale, new Vector3(despairAmount, 1, 1), Time.deltaTime * 4.0f);
+            comfortBar.transform.localScale = new Vector3(targetScale, 1, 1);
+            comfortBarBG.transform.localScale = Vector3.Lerp(comfortBarBG.transform.localScale, new Vector3(targetScale, 1, 1), Time.deltaTime * 4.0f);
 
 
             targetScale = (pstats.currentMagic / pstats.maxMagic);
