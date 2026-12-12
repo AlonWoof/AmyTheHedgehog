@@ -123,6 +123,23 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &1440834923 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3361698888329377381, guid: 64025e753c4d1064da11b157219731e2, type: 3}
+  m_PrefabInstance: {fileID: 2576716659103985984}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &1440834924
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440834923}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1001 &2576716659103985984
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -205,6 +222,10 @@ PrefabInstance:
       propertyPath: glideSpeed
       value: 240000
       objectReference: {fileID: 0}
+    - target: {fileID: 1440834928, guid: 64025e753c4d1064da11b157219731e2, type: 3}
+      propertyPath: menuGroup
+      value: 
+      objectReference: {fileID: 1440834924}
     - target: {fileID: 316189328469058964, guid: 64025e753c4d1064da11b157219731e2, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -261,5 +282,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5508124205442538428, guid: 64025e753c4d1064da11b157219731e2, type: 3}
   m_SourcePrefab: {fileID: 100100000, guid: 64025e753c4d1064da11b157219731e2, type: 3}

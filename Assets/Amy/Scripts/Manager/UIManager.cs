@@ -50,7 +50,7 @@ namespace Amy
     	void Update()
     	{
             
-            if (PlayerManager.Instance.getPlayer(false) == null || GameManager.Instance.cutsceneMode || GameManager.Instance.playerInputDisabled || !hudEnabled)
+            if (PlayerManager.Instance.getPlayer(false) == null || GameManager.Instance.gamePaused || GameManager.Instance.cutsceneMode || GameManager.Instance.playerInputDisabled || !hudEnabled)
             {
                 mHudGroup.alpha = 0;
             }
@@ -59,7 +59,6 @@ namespace Amy
                 mHudGroup.alpha = Mathf.Lerp(mHudGroup.alpha, 1.0f, 0.25f);
             }
 
-            
         }
 
         public void fadeScreen(bool fadeIn, float time = 1.0f, bool toWhite = false)

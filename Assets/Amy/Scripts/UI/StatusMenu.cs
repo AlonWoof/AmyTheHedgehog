@@ -24,7 +24,10 @@ namespace Amy
 
         [Header("Fade")]
         public CanvasGroup menuGroup;
+        public CanvasGroup ingameHudGroup;
         public float fadeDuration = 0.18f;
+        float targetAlpha = 0f;
+        bool isFading = false;
 
         bool isClosing = false;
 
@@ -45,6 +48,16 @@ namespace Amy
 
             if (sfx != null && SystemData.Instance != null && SystemData.Instance.AUDIO_confirmSound != null)
                 sfx.PlayOneShot(SystemData.Instance.AUDIO_confirmSound);
+
+            isClosing = false;
+            if (menuGroup == null)
+                menuGroup = GetComponent<CanvasGroup>();
+
+            if (menuGroup != null)
+                menuGroup.alpha = 0f;
+
+            targetAlpha = 1f;
+            isFading = true;
         }
 
         void OnDisable()
@@ -58,14 +71,17 @@ namespace Amy
 
         public void OpenMenu()
         {
+            if (menuGroup == null)
+                menuGroup = GetComponent<CanvasGroup>();
+
             isClosing = false;
             gameObject.SetActive(true);
 
             if (menuGroup != null)
                 menuGroup.alpha = 0f;
 
-            Timing.KillCoroutines(gameObject);
-            Timing.RunCoroutine(fadeRoutine(1f, deactivateAtEnd: false), Segment.RealtimeUpdate, gameObject);
+            targetAlpha = 1f;
+            isFading = true;
         }
 
         public void FadeOutAndClose()
@@ -73,38 +89,40 @@ namespace Amy
             if (!gameObject.activeSelf || isClosing)
                 return;
 
+            if (menuGroup == null)
+                menuGroup = GetComponent<CanvasGroup>();
+
             isClosing = true;
-            Timing.KillCoroutines(gameObject);
-            Timing.RunCoroutine(fadeRoutine(0f, deactivateAtEnd: true), Segment.RealtimeUpdate, gameObject);
+            targetAlpha = 0f;
+            isFading = true;
         }
 
-        IEnumerator<float> fadeRoutine(float targetAlpha, bool deactivateAtEnd)
-        {
-            float start = menuGroup != null ? menuGroup.alpha : 1f;
-            float elapsed = 0f;
 
-            while (elapsed < fadeDuration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                if (menuGroup != null)
-                    menuGroup.alpha = Mathf.Lerp(start, targetAlpha, Mathf.Clamp01(elapsed / fadeDuration));
-
-                yield return 0f;
-            }
-
-            if (menuGroup != null)
-                menuGroup.alpha = targetAlpha;
-
-            if (deactivateAtEnd)
-            {
-                isClosing = false;
-                gameObject.SetActive(false);
-            }
-        }
 
         void Update()
         {
-            if (pages == null || pages.Length == 0)
+            if (isFading && menuGroup != null)
+            {
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                float speed = fadeDuration > 0f ? (1f / fadeDuration) : 100f;
+                menuGroup.alpha = Mathf.MoveTowards(menuGroup.alpha, targetAlpha, speed * dt);
+
+                if (ingameHudGroup != null)
+                    ingameHudGroup.alpha = 1f - menuGroup.alpha;
+
+
+                if (Mathf.Approximately(menuGroup.alpha, targetAlpha))
+                {
+                    isFading = false;
+                    if (isClosing)
+                    {
+                        isClosing = false;
+                        gameObject.SetActive(false);
+                    }
+                }
+            }
+
+            if (isClosing || pages == null || pages.Length == 0)
                 return;
 
             MenuPage active = CurrentPage;
@@ -130,7 +148,7 @@ namespace Amy
                 SelectPage(next, playSound: true);
             }
             // B / Cancel to close Status Menu
-            else if (Input.GetKeyDown(KeyCode.Delete) || Input.GetButtonDown("Cancel") || Input.GetButtonDown("Fire2"))
+            else if (Input.GetKeyDown(KeyCode.Delete) || Input.GetButtonDown("Cancel"))
             {
                 CloseMenu();
             }
@@ -169,13 +187,16 @@ namespace Amy
 
         public void CloseMenu()
         {
+            if (isClosing)
+                return;
+
             if (sfx != null && SystemData.Instance != null && SystemData.Instance.AUDIO_cancelSound != null)
                 sfx.PlayOneShot(SystemData.Instance.AUDIO_cancelSound);
 
-            gameObject.SetActive(false);
-
             if (GameManager.Instance != null && GameManager.Instance.gamePaused)
                 GameManager.Instance.unPauseGame();
+
+            FadeOutAndClose();
         }
     }
 }

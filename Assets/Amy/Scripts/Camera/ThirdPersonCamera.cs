@@ -16,13 +16,13 @@ namespace Amy
         AmyMasturbation
     }
 
-	public class ThirdPersonCamera : MonoBehaviour
-	{
-		CinemachineVirtualCamera vCam;
+    public class ThirdPersonCamera : MonoBehaviour
+    {
+        CinemachineVirtualCamera vCam;
 
-		public Vector2 currentAngle = Vector2.zero;
+        public Vector2 currentAngle = Vector2.zero;
 
-		public Transform playerTransform;
+        public Transform playerTransform;
 
         public Player mPlayer;
         public TPCMode mode;
@@ -33,16 +33,12 @@ namespace Amy
         public Vector3 offset_near = new Vector3(0, 0.75f, -1.75f);
         public Vector3 offset_far = new Vector3(0, 1.5f, -3.5f);
 
-        public float pauseZoomAmount = 0.25f;
-        public Vector3 pauseZoom_near = new Vector3(0, 0.375f, -0.875f);
-        public Vector3 pauseZoom_far = new Vector3(0, 1.5f, -3.5f);
-
         Vector3 lookPosition;
         Vector3 desiredLookPosition;
 
-		float maxPitch = 50.0f;
+        float maxPitch = 50.0f;
 
-		public float heightOffset = 0.55f;
+        public float heightOffset = 0.55f;
 
         const float defaultHeightOffset = 0.55f;
         const float crouchedHeightOffset = 0.35f;
@@ -64,9 +60,9 @@ namespace Amy
 
         private void Awake()
         {
-			vCam = gameObject.AddComponent<CinemachineVirtualCamera>();
+            vCam = gameObject.AddComponent<CinemachineVirtualCamera>();
 
-            if(vCam)
+            if (vCam)
                 vCam.Priority = CameraPriority.Gameplay;
 
             colMask = LayerMask.GetMask("Collision", "CameraCollision", "NonWalkable");
@@ -80,7 +76,7 @@ namespace Amy
 
         // Start is called before the first frame update
         void Start()
-		{
+        {
             centerBehindPlayer();
         }
 
@@ -88,7 +84,7 @@ namespace Amy
         {
             playerTransform = t;
 
-            if(t.GetComponent<Player>())
+            if (t.GetComponent<Player>())
             {
                 mPlayer = t.GetComponent<Player>();
             }
@@ -101,16 +97,14 @@ namespace Amy
 
         private void Update()
         {
+            if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
+                return;
+
             handleInput();
             handlePlayerActions();
 
-            if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
-                pausedUpdate();
-            else
-            {
-                if (vCam)
-                    vCam.Priority = CameraPriority.Gameplay;
-            }
+            if (vCam)
+                vCam.Priority = CameraPriority.Gameplay;
 
             if (dof)
             {
@@ -126,18 +120,6 @@ namespace Amy
                 lockPosition = !lockPosition;
         }
 
-        void pausedUpdate()
-        {
-            if (!playerTransform)
-                return;
-
-            if (vCam)
-                vCam.Priority = CameraPriority.DebugFreecam - 1;
-
-            updateLookPosition();
-            updateDesiredPosition();
-        }
-
         public void disableCameraCollision()
         {
             camCollider.isTrigger = true;
@@ -151,9 +133,9 @@ namespace Amy
 
         // Update is called once per frame
         void FixedUpdate()
-		{
-			if (!playerTransform)
-				return;
+        {
+            if (!playerTransform)
+                return;
 
             if (GameManager.Instance.gamePaused || PlayerManager.Instance.itemMenuOpen)
                 return;
@@ -208,9 +190,6 @@ namespace Amy
             currentAngle.x += camY * (Time.unscaledDeltaTime * (sensitivity * 0.85f)) * GameManager.Instance.config.lookSensitivity * (GameManager.Instance.config.pitchInvert ? -1.0f : 1.0f);
             currentAngle.y += camX * (Time.unscaledDeltaTime * sensitivity) * (GameManager.Instance.config.lookSensitivity * -1.0f) * (GameManager.Instance.config.yawInvert ? -1.0f : 1.0f);
 
-            //currentAngle.x += camY * (Time.unscaledDeltaTime * (sensitivity * 0.85f)) * 0.75f;
-            //currentAngle.y += camX * (Time.unscaledDeltaTime * sensitivity) * 0.75f;
-
 
             if (currentAngle.y > 360)
                 currentAngle.y -= 360;
@@ -223,35 +202,6 @@ namespace Amy
 
             if (currentAngle.x < -maxPitch * 1.5f)
                 currentAngle.x = -maxPitch * 1.5f;
-
-            
-
-            if (mode == TPCMode.PauseMenu)
-            {
-                float rightTrigger = Input.GetAxis("Right Trigger");
-                float leftTrigger = Input.GetAxis("Left Trigger");
-
-                float scrollWheel = Input.GetAxis("Mouse ScrollWheel");
-                
-
-
-                if (rightTrigger > 0.0f)
-                    pauseZoomAmount -= (rightTrigger * Time.unscaledDeltaTime);
-
-                if (leftTrigger > 0.0f)
-                    pauseZoomAmount += (leftTrigger * Time.unscaledDeltaTime);
-
-                if(Mathf.Abs(scrollWheel) > 0.05f)
-                {
-                    pauseZoomAmount += scrollWheel;
-                }
-
-                pauseZoomAmount = Mathf.Clamp01(pauseZoomAmount);
-            }
-            else
-                pauseZoomAmount = 0.25f;
-
-
         }
 
         void updateLookPosition()
@@ -288,31 +238,6 @@ namespace Amy
                 lookPosition = playerTransform.position;
 
             }
-
-
-            /*
-            if (!mPlayer)
-                return;
-
-            if (!mPlayer.headBoneTransform || !mPlayer.hipBoneTransform)
-                return;
-
-            float adjustFac = 0;// Mathf.Clamp01(mPlayer.mForwardVelocity / 16.0f);
-
-
-            if (playerIsCrouched)
-                heightOffset = Mathf.Lerp(heightOffset, crouchedHeightOffset + adjustFac, 0.12f);
-            else
-                heightOffset = Mathf.Lerp(heightOffset, defaultHeightOffset + adjustFac, 0.2f);
-
-
-            heightOffset += adjustFac;
-
-            if(mPlayer.currentMode == PlayerModes.HANGING)
-            {
-                lookPosition = Vector3.Lerp(mPlayer.headBoneTransform.position, mPlayer.hipBoneTransform.position, 0.5f);
-            }
-            */
         }
 
         public void changeCameraMode(TPCMode newMode)
@@ -339,24 +264,19 @@ namespace Amy
             vCam.m_Lens.FieldOfView = Mathf.Lerp(vCam.m_Lens.FieldOfView, currentFOV, 0.1f);
 
             Vector3 translatedOffset = targetOffset;
-    
 
-            Vector3 rotatedOffset = Quaternion.Euler(currentAngle.x, currentAngle.y, 0)  * (translatedOffset);
+
+            Vector3 rotatedOffset = Quaternion.Euler(currentAngle.x, currentAngle.y, 0) * (translatedOffset);
 
             desiredPosition = lookPosition + rotatedOffset;
 
             float t = Time.fixedUnscaledDeltaTime;
 
-            if (mode == TPCMode.PauseMenu)
-            {
-                t = Time.unscaledDeltaTime;
-            }
-
             if (!lockPosition)
                 transform.position = Vector3.Lerp(transform.position, desiredPosition, t * 30.0f);
 
 
-            if(shakeTime > 0.0f)
+            if (shakeTime > 0.0f)
             {
                 float fac = Mathf.Clamp01(shakeTime) / 1.0f;
 
@@ -377,42 +297,6 @@ namespace Amy
         {
             shakeTime = time;
             shakeAmount = amount;
-        }
-
-        public void updateDesiredPositionPaused()
-        {
-            //Adjust FOV
-            float currentFOV = GameManager.Instance.config.desiredFOV;
-
-            if (playerIsCrouched)
-                currentFOV *= 0.8f;
-
-            if (mode == TPCMode.AmyMasturbation)
-                currentFOV = 45.0f;
-
-            vCam.m_Lens.FieldOfView = Mathf.Lerp(vCam.m_Lens.FieldOfView, currentFOV, 0.1f);
-
-            Vector3 translatedOffset = targetOffset;
-
-
-            Vector3 rotatedOffset = Quaternion.Euler(currentAngle.x, currentAngle.y, 0) * (translatedOffset);
-
-            desiredPosition = lookPosition + rotatedOffset;
-
-            float t = Time.fixedUnscaledDeltaTime;
-
-            if (mode == TPCMode.PauseMenu)
-            {
-                t = Time.unscaledDeltaTime;
-            }
-
-            if (!lockPosition)
-                transform.position = Vector3.Lerp(transform.position, desiredPosition, t * 30.0f);
-
-            transform.LookAt(lookPosition);
-
-            if (!lockPosition)
-                Occlusion();
         }
 
 
@@ -450,23 +334,14 @@ namespace Amy
             if (!mPlayer)
                 return;
 
-            //The crouched state is part of the GroundMove component.
-            // playerIsCrouched = mPlayer.GetComponent<PlayerBasicMove>().isCrouching;
-
             float speedFac = (mPlayer.acceleration.z / 16.0f);
 
 
-            if(mode == TPCMode.Normal)
+            if (mode == TPCMode.Normal)
                 targetOffset = Vector3.Lerp(offset_near, offset_far, speedFac);
 
             if (mode == TPCMode.CreamFlying)
                 targetOffset = Vector3.Lerp(offset_near * 1.5f, offset_far * 1.5f, speedFac);
-
-            //if (mode == TPCMode.AmyMasturbation)
-            //    targetOffset = offset_near * 0.5f;
-
-            if (mode == TPCMode.PauseMenu)
-                targetOffset = Vector3.Lerp(pauseZoom_near, pauseZoom_far, pauseZoomAmount);
 
 
             targetOffset.y *= mPlayer.mParam.height;
@@ -482,8 +357,6 @@ namespace Amy
 
                 if (near != -1.0f)
                 {
-                    //Debug.Log(near);
-
                     transform.position = (lookPosition - (transform.forward * near));
                     desiredPosition = transform.position;
                 }
@@ -580,22 +453,15 @@ namespace Amy
                 if (Helper.isCollidable(col))
                 {
                     Debug.DrawLine(hitInfo.point, hitInfo.point + Vector3.up * 3, Color.red);
-                    //Debug.Log("Collision with: " + col.name);
                 }
 
                 if (!Helper.isCollidable(col))
                     nearestDist = -1.0f;
             }
 
-            if (!hitInfo.collider)
-            {
-
-                //  nearestDist = -1.0f;
-            }
-
             return nearestDist;
         }
 
     }
-	
+
 }

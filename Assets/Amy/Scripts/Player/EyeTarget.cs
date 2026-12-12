@@ -18,8 +18,10 @@ namespace Amy
 
         public bool isMobian = false;
         public bool overrideLook = true;
+        public bool useUnscaledTime = false;
         public Transform eyeTarget;
         public Transform headBone;
+
 
         public bool cutsceneOverrideEnable = false;
         public float cutsceneOverride_x = 0.0f;
@@ -77,7 +79,6 @@ namespace Amy
         // Update is called once per frame
         void LateUpdate()
         {
-
             if (!eyeMat)
                 return;
 
@@ -89,16 +90,18 @@ namespace Amy
             else
                 updateHumanEyes();
 
-
             if (!overrideLook)
             {
-                look_x = Mathf.Lerp(look_x, 0.0f, Time.deltaTime * 5.0f);
-                look_y = Mathf.Lerp(look_y, 0.0f, Time.deltaTime * 5.0f);
+                float dt = useUnscaledTime
+                    ? Mathf.Min(Time.unscaledDeltaTime, 0.05f)
+                    : Time.deltaTime;
+                look_x = Mathf.Lerp(look_x, 0.0f, dt * 5.0f);
+                look_y = Mathf.Lerp(look_y, 0.0f, dt * 5.0f);
             }
-
 
             debugInput();
         }
+
 
         void updateHumanEyes()
         {

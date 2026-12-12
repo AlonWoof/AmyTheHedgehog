@@ -89,6 +89,7 @@ Shader "AlonWoof/Amy/DespairOverlay"
             float _UIMaskSoftnessX;
             float _UIMaskSoftnessY;
 
+            uniform float _UnscaledTime;
             uniform sampler2D _TextureSample0;
             uniform float _CreepAmount;
             		float2 voronoihash99( float2 p )
@@ -263,8 +264,9 @@ Shader "AlonWoof/Amy/DespairOverlay"
                 const half invAlphaPrecision = half(1.0/alphaPrecision);
                 IN.color.a = round(IN.color.a * alphaPrecision)*invAlphaPrecision;
 
-                float mulTime136 = _Time.y * 2.0;
-                float time99 = mulTime136;
+                float Time277 = _UnscaledTime;
+                float temp_output_280_0 = ( Time277 * 2.0 );
+                float time99 = temp_output_280_0;
                 float2 voronoiSmoothId99 = 0;
                 float voronoiSmooth99 = 0.0;
                 float4 screenPos = IN.ase_texcoord3;
@@ -284,7 +286,7 @@ Shader "AlonWoof/Amy/DespairOverlay"
                 fade99 *= 0.5;
                 }//Voronoi99
                 voroi99 /= rest99;
-                float time100 = mulTime136;
+                float time100 = temp_output_280_0;
                 float2 voronoiSmoothId100 = 0;
                 float voronoiSmooth100 = 0.0;
                 float2 coords100 = baseTexCoord140 * 15.0;
@@ -300,7 +302,7 @@ Shader "AlonWoof/Amy/DespairOverlay"
                 fade100 *= 0.5;
                 }//Voronoi100
                 voroi100 /= rest100;
-                float time101 = mulTime136;
+                float time101 = temp_output_280_0;
                 float2 voronoiSmoothId101 = 0;
                 float voronoiSmooth101 = 0.0;
                 float2 coords101 = ( ( baseTexCoord140 + float2( 0.67,0.19 ) ) * float2( 1.13,1.13 ) ) * 15.0;
@@ -327,15 +329,13 @@ Shader "AlonWoof/Amy/DespairOverlay"
                 float2 appendResult7_g1 = (float2(temp_output_4_0_g1 , temp_output_5_0_g1));
                 float totalFrames39_g1 = ( temp_output_4_0_g1 * temp_output_5_0_g1 );
                 float2 appendResult8_g1 = (float2(totalFrames39_g1 , temp_output_5_0_g1));
-                float mulTime273 = _Time.y * 8.0;
                 float clampResult42_g1 = clamp( 0.0 , 0.0001 , ( totalFrames39_g1 - 1.0 ) );
-                float temp_output_35_0_g1 = frac( ( ( mulTime273 + clampResult42_g1 ) / totalFrames39_g1 ) );
+                float temp_output_35_0_g1 = frac( ( ( ( Time277 * 8.0 ) + clampResult42_g1 ) / totalFrames39_g1 ) );
                 float2 appendResult29_g1 = (float2(temp_output_35_0_g1 , ( 1.0 - temp_output_35_0_g1 )));
                 float2 temp_output_15_0_g1 = ( ( ( baseTexCoord140 * float2( 9,16 ) ) / appendResult7_g1 ) + ( floor( ( appendResult8_g1 * appendResult29_g1 ) ) / appendResult7_g1 ) );
                 float4 blendOpSrc271 = float4( ( desaturateVar260 * 0.45 ) , 0.0 );
                 float4 blendOpDest271 = tex2D( _TextureSample0, temp_output_15_0_g1 );
-                float mulTime181 = _Time.y * 1.5;
-                float time172 = mulTime181;
+                float time172 = ( 1.5 * Time277 );
                 float2 voronoiSmoothId172 = 0;
                 float voronoiSmooth172 = 0.0;
                 float2 coords172 = baseTexCoord140 * 15.0;
@@ -385,7 +385,7 @@ Shader "AlonWoof/Amy/DespairOverlay"
 }
 /*ASEBEGIN
 Version=19105
-Node;AmplifyShaderEditor.CommentaryNode;143;-1209.731,-1494.117;Inherit;False;1711.659;1236.491;horribleColors;28;98;111;119;221;118;109;125;136;99;100;97;160;161;162;130;120;123;122;124;101;260;261;262;268;269;270;273;272;;1,1,1,1;0;0
+Node;AmplifyShaderEditor.CommentaryNode;143;-1209.731,-1494.117;Inherit;False;1711.659;1236.491;horribleColors;29;98;111;119;221;118;109;125;99;100;97;160;161;162;130;120;123;122;124;101;260;261;262;268;269;270;273;272;279;280;;1,1,1,1;0;0
 Node;AmplifyShaderEditor.CommentaryNode;142;-2297.304,-1050.346;Inherit;False;675.1559;363.1061;texCoord;3;113;232;140;;1,1,1,1;0;0
 Node;AmplifyShaderEditor.VoronoiNode;101;-478.476,-982.8018;Inherit;False;0;0;1;0;4;False;1;False;True;False;4;0;FLOAT2;0,0;False;1;FLOAT;80;False;2;FLOAT;1;False;3;FLOAT;0;False;3;FLOAT;0;FLOAT2;1;FLOAT2;2
 Node;AmplifyShaderEditor.SaturateNode;124;-55.57429,-944.7128;Inherit;False;1;0;COLOR;0,0,0,0;False;1;COLOR;0
@@ -426,8 +426,6 @@ Node;AmplifyShaderEditor.OneMinusNode;266;-1010.042,-3019.365;Inherit;False;1;0;
 Node;AmplifyShaderEditor.DesaturateOpNode;260;117.5864,-753.8509;Inherit;False;2;0;FLOAT3;0,0,0;False;1;FLOAT;0.15;False;1;FLOAT3;0
 Node;AmplifyShaderEditor.Vector3Node;162;-515.5865,-870.3358;Inherit;False;Constant;_Vector0;Vector 0;1;0;Create;True;0;0;0;False;0;False;0.35,0.45,0.65;0,0,0;0;4;FLOAT3;0;FLOAT;1;FLOAT;2;FLOAT;3
 Node;AmplifyShaderEditor.RangedFloatNode;123;-496.4098,-726.1779;Inherit;False;Constant;_Float2;Float 1;1;0;Create;True;0;0;0;False;0;False;6;0;0;0;0;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleTimeNode;136;-901.8375,-810.1619;Inherit;False;1;0;FLOAT;2;False;1;FLOAT;0
-Node;AmplifyShaderEditor.SimpleTimeNode;181;-1302.268,-2492.852;Inherit;False;1;0;FLOAT;1.5;False;1;FLOAT;0
 Node;AmplifyShaderEditor.VoronoiNode;172;-1017.677,-2579.534;Inherit;False;0;0;1;0;4;False;1;False;True;False;4;0;FLOAT2;0,0;False;1;FLOAT;0;False;2;FLOAT;15;False;3;FLOAT;0;False;3;FLOAT;0;FLOAT2;1;FLOAT2;2
 Node;AmplifyShaderEditor.SimpleMultiplyOpNode;183;-651.4814,-2485.883;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;0.85;False;1;FLOAT;0
 Node;AmplifyShaderEditor.RangedFloatNode;228;-1108.303,-2716.813;Inherit;False;Property;_CreepAmount;CreepAmount;0;0;Create;True;0;0;0;False;0;False;1;0;0;1;0;1;FLOAT;0
@@ -442,11 +440,19 @@ Node;AmplifyShaderEditor.GetLocalVarNode;238;529.1889,-424.7218;Inherit;False;23
 Node;AmplifyShaderEditor.BlendOpsNode;271;333.12,-525.5573;Inherit;False;Overlay;True;3;0;FLOAT3;0,0,0;False;1;COLOR;0,0,0,0;False;2;FLOAT;1;False;1;COLOR;0
 Node;AmplifyShaderEditor.SamplerNode;268;3.414246,-466.0634;Inherit;True;Property;_TextureSample0;Texture Sample 0;1;0;Create;True;0;0;0;False;0;False;-1;None;18dbff4e0c4bfb24e9eb58323fe6b52b;True;0;False;gray;Auto;False;Object;-1;Auto;Texture2D;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.GetLocalVarNode;269;-636.1759,-547.5284;Inherit;False;140;baseTexCoord;1;0;OBJECT;;False;1;FLOAT2;0
-Node;AmplifyShaderEditor.SimpleTimeNode;273;-527.6444,-407.2186;Inherit;False;1;0;FLOAT;8;False;1;FLOAT;0
 Node;AmplifyShaderEditor.FunctionNode;272;-247.9323,-464.0909;Inherit;False;Flipbook;-1;;1;53c2488c220f6564ca6c90721ee16673;2,71,0,68,0;8;51;SAMPLER2D;0.0;False;13;FLOAT2;0,0;False;4;FLOAT;3;False;5;FLOAT;3;False;24;FLOAT;0;False;2;FLOAT;0;False;55;FLOAT;0;False;70;FLOAT;0;False;5;COLOR;53;FLOAT2;0;FLOAT;47;FLOAT;48;FLOAT;62
 Node;AmplifyShaderEditor.SimpleMultiplyOpNode;270;-414.8258,-542.5545;Inherit;False;2;2;0;FLOAT2;0,0;False;1;FLOAT2;9,16;False;1;FLOAT2;0
+Node;AmplifyShaderEditor.SimpleTimeNode;273;-589.7444,-347.4186;Inherit;False;1;0;FLOAT;8;False;1;FLOAT;0
+Node;AmplifyShaderEditor.SimpleMultiplyOpNode;278;-449.616,-189.6552;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;8;False;1;FLOAT;0
+Node;AmplifyShaderEditor.GetLocalVarNode;274;-638.616,-257.6553;Inherit;False;277;Time;1;0;OBJECT;;False;1;FLOAT;0
+Node;AmplifyShaderEditor.SimpleMultiplyOpNode;280;-793.616,-657.6552;Inherit;False;2;2;0;FLOAT;0;False;1;FLOAT;2;False;1;FLOAT;0
+Node;AmplifyShaderEditor.GetLocalVarNode;279;-963.616,-734.6552;Inherit;False;277;Time;1;0;OBJECT;;False;1;FLOAT;0
+Node;AmplifyShaderEditor.GetLocalVarNode;281;-1411.211,-2371.828;Inherit;False;277;Time;1;0;OBJECT;;False;1;FLOAT;0
+Node;AmplifyShaderEditor.SimpleMultiplyOpNode;282;-1178.211,-2443.828;Inherit;False;2;2;0;FLOAT;1.5;False;1;FLOAT;0;False;1;FLOAT;0
+Node;AmplifyShaderEditor.RegisterLocalVarNode;277;-737.616,-102.6552;Inherit;False;Time;-1;True;1;0;FLOAT;0;False;1;FLOAT;0
+Node;AmplifyShaderEditor.RangedFloatNode;276;-916.616,-99.65515;Inherit;False;Global;_UnscaledTime;_UnscaledTime;2;0;Create;True;0;0;0;False;0;False;0;57.41143;0;0;0;1;FLOAT;0
 WireConnection;101;0;118;0
-WireConnection;101;1;136;0
+WireConnection;101;1;280;0
 WireConnection;101;2;98;0
 WireConnection;124;0;120;0
 WireConnection;122;0;124;0
@@ -459,10 +465,10 @@ WireConnection;97;0;99;0
 WireConnection;97;1;100;0
 WireConnection;97;2;101;0
 WireConnection;100;0;221;0
-WireConnection;100;1;136;0
+WireConnection;100;1;280;0
 WireConnection;100;2;98;0
 WireConnection;99;0;119;0
-WireConnection;99;1;136;0
+WireConnection;99;1;280;0
 WireConnection;99;2;98;0
 WireConnection;109;0;221;0
 WireConnection;118;0;109;0
@@ -488,7 +494,7 @@ WireConnection;265;0;264;0
 WireConnection;266;0;265;0
 WireConnection;260;0;125;0
 WireConnection;172;0;222;0
-WireConnection;172;1;181;0
+WireConnection;172;1;282;0
 WireConnection;183;0;172;0
 WireConnection;127;0;126;0
 WireConnection;127;1;126;1
@@ -505,7 +511,11 @@ WireConnection;271;0;261;0
 WireConnection;271;1;268;0
 WireConnection;268;1;272;0
 WireConnection;272;13;270;0
-WireConnection;272;2;273;0
+WireConnection;272;2;278;0
 WireConnection;270;0;269;0
+WireConnection;278;0;274;0
+WireConnection;280;0;279;0
+WireConnection;282;1;281;0
+WireConnection;277;0;276;0
 ASEEND*/
-//CHKSM=A8608AF79FB5935D373415F1B440548D1645A04D
+//CHKSM=92D03BFDF5C154347BB017A87B6B4AF4716F9C45

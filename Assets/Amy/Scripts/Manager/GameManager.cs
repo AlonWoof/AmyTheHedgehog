@@ -240,9 +240,9 @@ namespace Amy
             if (debugMode)
                 debugFunctions();
 
-            
 
-            
+            Shader.SetGlobalFloat("_UnscaledTime", Time.unscaledTime);
+
             SystemData.Instance.AUDIO_GameSFXMixer.SetFloat("GameSFXVolume",  gameSFXVolume);
         }
 
@@ -253,7 +253,7 @@ namespace Amy
             gamePaused = true;
 
             if (UIManager.Instance != null && UIManager.Instance.statusMenu != null)
-                UIManager.Instance.statusMenu.gameObject.SetActive(true);
+                UIManager.Instance.statusMenu.OpenMenu();
         }
 
         public void unPauseGame()
@@ -266,7 +266,7 @@ namespace Amy
                 UIManager.Instance.statusMenu != null &&
                 UIManager.Instance.statusMenu.gameObject.activeSelf)
             {
-                UIManager.Instance.statusMenu.gameObject.SetActive(false);
+                UIManager.Instance.statusMenu.FadeOutAndClose();
             }
         }
 

@@ -19,10 +19,15 @@ namespace Amy
 
         public bool lookingAtTarget = false;
         public bool eyeOnly = false;
+        public bool useUnscaledTime = false;
         public Vector3 desiredLookAt = Vector3.zero;
         public float z_offset = 0.0f;
 
         Player player;
+
+        float DeltaTime => useUnscaledTime
+            ? Mathf.Min(Time.unscaledDeltaTime, 0.05f)
+            : Time.deltaTime;
 
         // Start is called before the first frame update
         void Start()
@@ -35,6 +40,8 @@ namespace Amy
         // Update is called once per frame
         void LateUpdate()
         {
+            float dt = DeltaTime;
+
             if (overrideTransform)
             {
                 desiredLookAt = overrideTransform.position;
@@ -53,17 +60,19 @@ namespace Amy
             {
                 if (!lookingAtTarget || suppressHeadLook)
                 {
-                    headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.0f, Time.deltaTime * 16.0f);
+                    headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.0f, dt * 16.0f);
                 }
                 else
                 {
-                    headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.75f, Time.deltaTime * 16.0f);
-                    headLook.solver.target.transform.position = Vector3.Lerp(headLook.solver.target.transform.position, desiredLookAt + (z_offset * Vector3.up), Time.deltaTime * 8.0f);
+                    headLook.solver.headWeight = Mathf.Lerp(headLook.solver.headWeight, 0.75f, dt * 16.0f);
+                    headLook.solver.target.transform.position = Vector3.Lerp(headLook.solver.target.transform.position, desiredLookAt + (z_offset * Vector3.up), dt * 8.0f);
                 }
             }
 
             if (!eyeLook)
                 return;
+
+            eyeLook.useUnscaledTime = useUnscaledTime;
 
             if (!lookingAtTarget)
             {
@@ -72,7 +81,7 @@ namespace Amy
             else
             {
                 eyeLook.overrideLook = true;
-                eyeLook.eyeTarget.transform.position = Vector3.Lerp(eyeLook.eyeTarget.transform.position, desiredLookAt + (z_offset * Vector3.up), Time.deltaTime * 16.0f);
+                eyeLook.eyeTarget.transform.position = Vector3.Lerp(eyeLook.eyeTarget.transform.position, desiredLookAt + (z_offset * Vector3.up), dt * 16.0f);
             }
         }
 
