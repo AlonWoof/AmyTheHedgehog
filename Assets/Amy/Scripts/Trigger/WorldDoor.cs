@@ -102,7 +102,7 @@ namespace Amy
 
 		bool canOpenDoor()
         {
-			if (!PlayerManager.Instance.getStoryFlag("PROLOGUE_DONE"))
+			if (PlayerManager.Instance.getStoryFlag("RETURNED_HOME_TODAY"))
 				return false;
 
 			switch(color)

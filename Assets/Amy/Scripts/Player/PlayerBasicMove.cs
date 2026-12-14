@@ -14,9 +14,15 @@ namespace Amy
 
 		public float idleCounter = 0.0f;
 		public float groundedTimer = 0.0f;
-		public float rubbingTimer = 0.0f;
+        public float rubbingTimer = 0.0f;
 
-		public GameObject dbg_safePos;
+
+        const float rubbingTameStartTime = 1.15f;
+        const float rubbingTameMaxTime = 5.0f;
+        const float rubbingTameFastTime = 3.0f;
+        const float rubbingTameScaredTime = 6.0f;
+
+        public GameObject dbg_safePos;
 
 	    // Start is called before the first frame update
 	    void Start()
@@ -103,7 +109,7 @@ namespace Amy
 			if (mPlayer.acceleration.magnitude > 0.01f)
 			{
 				idleCounter = 0.0f;
-				rubbingTimer = 0.0f;
+                rubbingTimer = 0.0f;
 
             }
 
@@ -144,28 +150,46 @@ namespace Amy
 			}
 
 
-			if(mPlayer.areaDetector.closestActivatible == null && Input.GetButton("Action"))
-			{
+            if (mPlayer.areaDetector.closestActivatible == null && Input.GetButton("Action"))
+            {
                 rubbingTimer += Time.deltaTime;
 
-				if (rubbingTimer > 3.0f)
-				{
-					if (mPlayer.modeRubbing.canMasturbate() && mPlayer.interactTimeout < 0.001f)
-					{
-						if (mPlayer.modeRubbing.shouldMasturbate())
-						{
-							mPlayer.getStatus().currentMagic -= PlayerRubbing.magicCost;
-							mPlayer.changeCurrentMode(PlayerModes.RUBBING);
-						}
-					}
-				}
+                PlayerStatus pStats = mPlayer.getStatus();
+                float activeMaxTime = rubbingTameMaxTime;
+
+                if (pStats.checkStatusEffect(PlayerStatusFX.Horny))
+                    activeMaxTime = rubbingTameFastTime;
+                else if (pStats.checkStatusEffect(PlayerStatusFX.Scared))
+                    activeMaxTime = rubbingTameScaredTime;
+
+                if (rubbingTimer >= rubbingTameStartTime)
+                {
+                    float dokidokiRate = Mathf.InverseLerp(rubbingTameStartTime, activeMaxTime, rubbingTimer);
+                    float kodouPower = Mathf.Lerp(0.05f, 0.15f, dokidokiRate);
+
+                    if (PlayerManager.Instance != null && PlayerManager.Instance.heartBeat != null)
+                        PlayerManager.Instance.heartBeat.RequestHeartbeat(kodouPower);
+                }
+
+                if (rubbingTimer >= activeMaxTime)
+                {
+                    rubbingTimer = 0.0f;
+
+                    if (mPlayer.modeRubbing.canMasturbate() && mPlayer.interactTimeout < 0.001f)
+                    {
+                        if (mPlayer.modeRubbing.shouldMasturbate())
+                        {
+                            mPlayer.changeCurrentMode(PlayerModes.RUBBING);
+                        }
+                    }
+                }
             }
-			else
-			{
-				rubbingTimer = 0.0f;
+            else
+            {
+                rubbingTimer = 0.0f;
             }
 
-		}
+        }
 
 
 

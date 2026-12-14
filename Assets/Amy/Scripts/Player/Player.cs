@@ -67,11 +67,6 @@ namespace Amy
     public class Player : MonoBehaviour
 	{
 		//Consts
-		const float hammerJumpStaimaCost = 0.05f;
-		const float jumpStaimaCost = 0.025f;
-		const float hammerAttackStaminaCost = 0.025f;
-		const float moveStaminaCost = 0.002f;
-		const float flyStaminaCost = 0.004f;
 
 		const float maxAccel = 32.0f;
 
@@ -602,9 +597,13 @@ namespace Amy
 
 		public void startWarp(string sceneName, int exitNum = 0)
         {
-			//Drains ALL magic.
-			getStatus().currentMagic = 0;
-			Timing.RunCoroutine(doWarp(sceneName, exitNum));
+            getStatus().currentMagic = 0;
+            getStatus().setStatusEffect(PlayerStatusFX.Tired);
+
+            if (PlayerManager.Instance != null)
+                PlayerManager.Instance.setStoryFlag("RETURNED_HOME_TODAY", true);
+
+            Timing.RunCoroutine(doWarp(sceneName, exitNum));
         }
 
 		Vector3 getMagicCirclePos()
@@ -1098,27 +1097,38 @@ namespace Amy
                 targetState = "Idle_Tired";
             }
 
-            // Only blend in the override when grounded, in NORMAL mode, standing still, and a condition is active
-            bool canShowOverride = (isOnGround && acceleration.magnitude < 0.15f && targetState != "");
+            AnimatorStateInfo baseState = mAnimator.GetCurrentAnimatorStateInfo(0);
+            bool baseIsIdle = baseState.IsTag("Idle") && !mAnimator.IsInTransition(0);
+            bool canShowOverride = (baseIsIdle && targetState != "");
 
             if (currentMode != PlayerModes.NORMAL && currentMode != PlayerModes.LISTENING)
                 canShowOverride = false;
 
-            float desiredWeight = canShowOverride ? 1.0f : 0.0f;
+            if (canShowOverride)
+            {
+                idleOverrideWeight = Mathf.MoveTowards(idleOverrideWeight, 1.0f, Time.deltaTime * 1.5f);
 
-            idleOverrideWeight = Mathf.MoveTowards(idleOverrideWeight, desiredWeight, Time.deltaTime * 1.5f);
+                if (targetState != currentIdleOverrideState)
+                {
+                    currentIdleOverrideState = targetState;
+                    mAnimator.CrossFadeInFixedTime(targetState, 0.3f, idleOverrideLayer);
+                }
+            }
+            else
+            {
+                bool instantSnap = isAttacking || Input.GetButtonDown("Jump");
+                idleOverrideWeight = instantSnap
+                    ? 0.0f
+                    : Mathf.MoveTowards(idleOverrideWeight, 0.0f, Time.deltaTime * 10.0f);
+
+                if (idleOverrideWeight <= 0.01f)
+                    currentIdleOverrideState = "";
+            }
+
+
             mAnimator.SetLayerWeight(idleOverrideLayer, idleOverrideWeight);
-
-            if (canShowOverride && targetState != currentIdleOverrideState)
-            {
-                currentIdleOverrideState = targetState;
-                mAnimator.CrossFadeInFixedTime(targetState, 0.3f, idleOverrideLayer);
-            }
-            else if (!canShowOverride && idleOverrideWeight <= 0.01f)
-            {
-                currentIdleOverrideState = "";
-            }
         }
+
 
         public void updateExpression()
         {
@@ -1343,7 +1353,6 @@ namespace Amy
 				if (airLeft < 0.0f)
 					airLeft = 0.0f;
 
-				getStatus().currentMagic -= (0.075f * Time.deltaTime);
 
 				if (airLeft <= 0.0f)
 				{
@@ -1632,7 +1641,6 @@ namespace Amy
 			acceleration.y = jumpPower;
 			mAnimator.Play("Jump");
 			mAnimator.Play("Mouth_Jump");
-			getStatus().currentMagic -= jumpStaimaCost;
 			getStatus().clampValues();
 
 			if(mChara != PlayableCharacter.YoungAmy)
@@ -1665,7 +1673,6 @@ namespace Amy
 			acceleration.y = jumpPower * 1.9f;
 			mAnimator.Play("HammerJump");
 			isHammerJumping = true;
-			getStatus().currentMagic -= hammerJumpStaimaCost;
 			getStatus().clampValues();
 
 			if (!isAiControlled)
@@ -1698,7 +1705,6 @@ namespace Amy
 
 			mAnimator.Play("Attack");
 			isAttacking = true;
-			getStatus().currentMagic -= hammerAttackStaminaCost;
 			getStatus().clampValues();
 			attackTimer = 0.6f;
 
@@ -1742,7 +1748,6 @@ namespace Amy
 			isHammerSpin = true;
 			isAttacking = true;
 
-			getStatus().currentMagic -= hammerAttackStaminaCost;
 			getStatus().clampValues();
 			attackTimer = 0.6f;
 			stickTimeout = 0.1f;
@@ -1776,7 +1781,6 @@ namespace Amy
 			mAnimator.Play("RunningGroundAttack");
 			isHammerSpin = true;
 			isAttacking = true;
-			getStatus().currentMagic -= hammerAttackStaminaCost;
 			getStatus().clampValues();
 			attackTimer = 0.6f;
 

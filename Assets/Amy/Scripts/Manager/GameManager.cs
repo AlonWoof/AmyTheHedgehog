@@ -393,11 +393,12 @@ namespace Amy
                     PlayerManager.Instance.characterSwitch(PlayableCharacter.Amy);
             }
 
-            //Insta-period lol
+            //Go home debug shortcut for now
             if (Input.GetKeyDown(KeyCode.F5))
             {
-                //PlayerManager.Instance.daysTilMenstruation = 0;
-                
+                if(PlayerManager.Instance.getPlayer().canWarp())
+                    PlayerManager.Instance.getPlayer().startWarp("WarpCenter", 7);
+                //PlayerManager.Instance.
             }
 
             //Randomize Day Events

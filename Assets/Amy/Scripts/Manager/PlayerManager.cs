@@ -141,6 +141,7 @@ namespace Amy
         public static readonly string[] defaultStoryFlags = new string[]
         {
             "PROLOGUE_DONE",
+            "RETURNED_HOME_TODAY",
             "DEVCOMMENT",
             "AMYDECAL_CLEAR",
             "SADX_NUDE",
